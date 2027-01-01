@@ -13,6 +13,11 @@ import {
   documentRevisions,
   documents,
   effectAttempts,
+  importedSources,
+  knowledgeAcquis,
+  knowledgeOpenPoints,
+  knowledgeSubjectSummaryRevisions,
+  knowledgeSubjects,
   messages,
   preparationProjectLinks,
   projects,
@@ -405,13 +410,17 @@ async function assessBilanRestriction(input: {
       const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
       const access = await resolveStudioRestitutionAccess(input);
       const derived = await derivedSourcesRestricted(input.bilan, input.pilotId, input.projectId, input.attemptId);
-      if (!access.contentAuthorized || derived) {
-        return {
-          restricted: true,
-          reason: !access.contentAuthorized ? access.reason : "DERIVED_SOURCE_RESTRICTED",
-        };
+      if (derived) {
+        return { restricted: true, reason: "DERIVED_SOURCE_RESTRICTED" };
       }
-      return { restricted: false, reason: null };
+      if (access.contentAuthorized) return { restricted: false, reason: null };
+      // Historical bilans without recorded consultation stay restricted when Git content is not authorized.
+      if (input.bilan.consulted == null) {
+        return { restricted: true, reason: access.reason };
+      }
+      const { derivedRestitutionConsultable } = await import("./studio-qualification");
+      if (derivedRestitutionConsultable(access)) return { restricted: false, reason: null };
+      return { restricted: true, reason: access.reason };
     },
   );
 }
@@ -551,7 +560,11 @@ export async function recoverPersistedBilan(input: {
     attemptId: input.admission.attemptId,
   });
   const derived = await derivedSourcesRestricted(bilan, input.pilotId, input.projectId, input.admission.attemptId);
-  if (!access.contentAuthorized || derived) {
+  const { derivedRestitutionConsultable } = await import("./studio-qualification");
+  const readable =
+    !derived &&
+    (access.contentAuthorized || (bilan.consulted != null && derivedRestitutionConsultable(access)));
+  if (!readable) {
     return {
       result: "already_recorded" as const,
       effectRecorded: true as const,
@@ -611,6 +624,164 @@ function consultedAttemptId(ref: string): string | null {
 
 function isPublicSourceRef(ref: string): boolean {
   return /^(?:https?:|web:)/i.test(ref.trim());
+}
+
+async function projectPreparationId(projectId: string): Promise<string | null> {
+  const link = (
+    await db
+      .select({ preparationId: preparationProjectLinks.preparationId })
+      .from(preparationProjectLinks)
+      .where(eq(preparationProjectLinks.projectId, projectId))
+      .limit(1)
+  )[0];
+  return link?.preparationId ?? null;
+}
+
+async function d4SubjectRestricted(
+  subjectId: string,
+  pilotId: string,
+  projectId: string,
+): Promise<boolean> {
+  const { cachedResolution } = await import("@/domains/integrations/request-resolution-cache");
+  return cachedResolution(`d4-subject:${pilotId}:${projectId}:${subjectId}`, async () => {
+    if (!/^subj_[A-Za-z0-9-]+$/.test(subjectId)) return true;
+    const preparationId = await projectPreparationId(projectId);
+    if (!preparationId) return true;
+    const subject = (
+      await db
+        .select({
+          id: knowledgeSubjects.id,
+          preparationId: knowledgeSubjects.preparationId,
+          projectId: knowledgeSubjects.projectId,
+        })
+        .from(knowledgeSubjects)
+        .where(and(
+          eq(knowledgeSubjects.id, subjectId),
+          eq(knowledgeSubjects.ownerPilotId, pilotId),
+        ))
+        .limit(1)
+    )[0];
+    if (!subject) return true;
+    if (subject.preparationId !== preparationId) return true;
+    if (subject.projectId && subject.projectId !== projectId) return true;
+    const { derivedProvenanceRestricted } = await import("@/domains/knowledge/derived-consultation");
+    const acquis = await db
+      .select({ provenanceJson: knowledgeAcquis.provenanceJson })
+      .from(knowledgeAcquis)
+      .where(and(
+        eq(knowledgeAcquis.subjectId, subjectId),
+        eq(knowledgeAcquis.preparationId, preparationId),
+        eq(knowledgeAcquis.ownerPilotId, pilotId),
+        eq(knowledgeAcquis.status, "CURRENT"),
+      ));
+    for (const row of acquis) {
+      if (await derivedProvenanceRestricted(pilotId, row.provenanceJson)) return true;
+    }
+    const opens = await db
+      .select({ provenanceJson: knowledgeOpenPoints.provenanceJson })
+      .from(knowledgeOpenPoints)
+      .where(and(
+        eq(knowledgeOpenPoints.subjectId, subjectId),
+        eq(knowledgeOpenPoints.preparationId, preparationId),
+        eq(knowledgeOpenPoints.ownerPilotId, pilotId),
+        eq(knowledgeOpenPoints.status, "OPEN"),
+      ));
+    for (const row of opens) {
+      if (await derivedProvenanceRestricted(pilotId, row.provenanceJson)) return true;
+    }
+    const summary = (
+      await db
+        .select({ provenanceJson: knowledgeSubjectSummaryRevisions.provenanceJson })
+        .from(knowledgeSubjectSummaryRevisions)
+        .where(and(
+          eq(knowledgeSubjectSummaryRevisions.subjectId, subjectId),
+          eq(knowledgeSubjectSummaryRevisions.ownerPilotId, pilotId),
+        ))
+        .orderBy(sql`${knowledgeSubjectSummaryRevisions.revisionNumber} desc`)
+        .limit(1)
+    )[0];
+    if (summary && await derivedProvenanceRestricted(pilotId, summary.provenanceJson)) return true;
+    return false;
+  });
+}
+
+async function d4AcquisRestricted(
+  acquisId: string,
+  pilotId: string,
+  projectId: string,
+): Promise<boolean> {
+  if (!/^acq_[A-Za-z0-9-]+$/.test(acquisId)) return true;
+  const preparationId = await projectPreparationId(projectId);
+  if (!preparationId) return true;
+  const row = (
+    await db
+      .select({ provenanceJson: knowledgeAcquis.provenanceJson, projectId: knowledgeAcquis.projectId })
+      .from(knowledgeAcquis)
+      .where(and(
+        eq(knowledgeAcquis.id, acquisId),
+        eq(knowledgeAcquis.preparationId, preparationId),
+        eq(knowledgeAcquis.ownerPilotId, pilotId),
+      ))
+      .limit(1)
+  )[0];
+  if (!row) return true;
+  if (row.projectId && row.projectId !== projectId) return true;
+  const { derivedProvenanceRestricted } = await import("@/domains/knowledge/derived-consultation");
+  return derivedProvenanceRestricted(pilotId, row.provenanceJson);
+}
+
+async function d4OpenPointRestricted(
+  openPointId: string,
+  pilotId: string,
+  projectId: string,
+): Promise<boolean> {
+  if (!/^opn_[A-Za-z0-9-]+$/.test(openPointId)) return true;
+  const preparationId = await projectPreparationId(projectId);
+  if (!preparationId) return true;
+  const row = (
+    await db
+      .select({ provenanceJson: knowledgeOpenPoints.provenanceJson, projectId: knowledgeOpenPoints.projectId })
+      .from(knowledgeOpenPoints)
+      .where(and(
+        eq(knowledgeOpenPoints.id, openPointId),
+        eq(knowledgeOpenPoints.preparationId, preparationId),
+        eq(knowledgeOpenPoints.ownerPilotId, pilotId),
+      ))
+      .limit(1)
+  )[0];
+  if (!row) return true;
+  if (row.projectId && row.projectId !== projectId) return true;
+  const { derivedProvenanceRestricted } = await import("@/domains/knowledge/derived-consultation");
+  return derivedProvenanceRestricted(pilotId, row.provenanceJson);
+}
+
+async function importedSourceRestricted(
+  sourceId: string,
+  versionOrSha: string | null | undefined,
+  pilotId: string,
+  projectId: string,
+): Promise<boolean> {
+  const preparationId = await projectPreparationId(projectId);
+  if (!preparationId) return true;
+  const row = (
+    await db
+      .select({
+        contentSha256: importedSources.contentSha256,
+        projectId: importedSources.projectId,
+        status: importedSources.status,
+      })
+      .from(importedSources)
+      .where(and(
+        eq(importedSources.id, sourceId),
+        eq(importedSources.preparationId, preparationId),
+        eq(importedSources.ownerPilotId, pilotId),
+      ))
+      .limit(1)
+  )[0];
+  if (!row) return true;
+  if (row.projectId && row.projectId !== projectId) return true;
+  if (row.status === "DELETED") return true;
+  return !fingerprintMatches(row.contentSha256, versionOrSha);
 }
 
 async function documentSourceAuthorized(
@@ -1064,6 +1235,14 @@ async function sourceRefRestricted(
     const version = contract[2] ? Number(contract[2]) : null;
     return contractRefRestricted(contract[1], version, versionOrSha, pilotId, projectId);
   }
+  const subject = /^subject:(subj_[A-Za-z0-9-]+)$/.exec(trimmed);
+  if (subject?.[1]) return d4SubjectRestricted(subject[1], pilotId, projectId);
+  const acquis = /^acquis:(acq_[A-Za-z0-9-]+)$/.exec(trimmed);
+  if (acquis?.[1]) return d4AcquisRestricted(acquis[1], pilotId, projectId);
+  const openPoint = /^open_point:(opn_[A-Za-z0-9-]+)$/.exec(trimmed);
+  if (openPoint?.[1]) return d4OpenPointRestricted(openPoint[1], pilotId, projectId);
+  const imported = /^imported_source:([^:@]+)$/.exec(trimmed);
+  if (imported?.[1]) return importedSourceRestricted(imported[1], versionOrSha, pilotId, projectId);
   return true;
 }
 

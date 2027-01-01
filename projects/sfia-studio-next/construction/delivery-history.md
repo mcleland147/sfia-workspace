@@ -1,4 +1,30 @@
-## ÉTAT COURANT — 30/12/2026 — acceptation E4 avec réserves et intégration autorisée
+## ÉTAT COURANT — 01/01/2027 — intégration des deux correctifs de restitution autorisée avec réserve D4
+
+INTEGRATION AUTHORIZED WITH MORRIS ACCEPTED RESERVES.
+Morris a réceptionné la restitution du bilan Portail et celle du bilan Intune après complément D4. Il autorise l'intégration sur `main` des correctifs `bc8f46d637032ee7a7b24ec9d21fc895dffa5683` et `ec1f2775a2a24877aafe2dafb59afe4fdd7ddff8`, arbre web `858ff031bcce26708f58e61353b30d5ac14b71f0`.
+Le gate D4 du cycle précédent reste FAIL : 16 observations, 11 fuites, invariants 2/3/4/5 en échec. Statut D4 : OPEN — DEFERRED BY MORRIS — NON-BLOCKING FOR INTERNAL USE. Réexamen si droits différenciés ou avant STABLE. Les autres réserves restent ouvertes. Aucun code applicatif modifié dans cette consolidation. DEV `:3100` build `ix0h8BlizIbcRJyYo16hG`. RECETTE `:3200` build `EscYVOIOKyq4YW5TKxVOg`. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 01/01/2027 — candidat correctif transverse de restitution livré DEV et RECETTE
+
+CORRECTIVE CANDIDATE DELIVERED — READY FOR MORRIS TARGETED RECETTE ACCEPTANCE.
+`delivery_id`: NEXT-BILAN-RESTITUTION-TRANSVERSE-20270101
+Branche locale `fix/next-realization-bilan-restitution`. Base `origin/main` `c3f8895804ab0df784f16fe27775430e6e675355`. Commit technique `ec1f2775a2a24877aafe2dafb59afe4fdd7ddff8`. Arbre web `858ff031bcce26708f58e61353b30d5ac14b71f0`.
+DEV `:3100` worktree `sfia-wt-next-bilan-restitution`, build `ix0h8BlizIbcRJyYo16hG`, base `sfia_next_dev` `:5433`, schéma 037.
+RECETTE `:3200` worktree `sfia-wt-recette-ec1f2775a`, build `EscYVOIOKyq4YW5TKxVOg`, base `sfia_next_recette_ml4` `:5434`, schéma 037. Candidat précédent conservé : worktree `sfia-wt-recette-bc8f46d63`, SHA `bc8f46d637032ee7a7b24ec9d21fc895dffa5683`, build `PcmWR9pdsbPeWlG9kkorO`.
+Sauvegarde `/Users/morris/Projects/sfia-recette-backups/recette-pre-bilan-restitution-transverse-20270101T165300Z.dump`, SHA-256 `1031546d1f1735f9b89825f81774e25ef798013688707198b53d565f7b83f65d`. Restore isolé : compteurs 42 / 36 / 1493 / 16 / 15 / 737 / 186.
+Le premier correctif `bc8f46d63` est conservé. Les références D4 consultées sont résolues par leurs lecteurs propriétaires. Données historiques inchangées. Consultation UI authentifiée réservée à Morris. Anomalies non clôturées. Réception Morris non prononcée. Aucun push de branche projet. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 01/01/2027 — candidat correctif de restitution du bilan livré DEV et RECETTE
+
+CORRECTIVE CANDIDATE DELIVERED — READY FOR MORRIS TARGETED RECETTE ACCEPTANCE.
+`delivery_id`: NEXT-BILAN-RESTITUTION-20270101
+Branche locale `fix/next-realization-bilan-restitution`. Base `origin/main` `c3f8895804ab0df784f16fe27775430e6e675355`. Commit technique `bc8f46d637032ee7a7b24ec9d21fc895dffa5683`. Arbre web `1a7a3cc375bb8f42e303b73d13c8866f9d8436ca`.
+DEV `:3100` worktree `sfia-wt-next-bilan-restitution`, build `8z-CukCzJBZ7HV9e9U4aM`, base `sfia_next_dev` `:5433`, schéma 037.
+RECETTE `:3200` worktree `sfia-wt-recette-bc8f46d63`, build `PcmWR9pdsbPeWlG9kkorO`, base `sfia_next_recette_ml4` `:5434`, schéma 037. Candidat précédent conservé : worktree `sfia-wt-recette-34245c95a`, SHA `34245c95ab17191d905aad7fa16697aef9cca7d7`, build `07DjrE49_JJ7dGhEulDjb`.
+Sauvegarde `/Users/morris/Projects/sfia-recette-backups/recette-pre-bilan-restitution-20270101T131800Z.dump`, SHA-256 `e05a7b30f54bb008e6b2663a78a7f1a948d3ab2debf76f1d7544722dee4c1c09`. Restore isolé : compteurs 41 / 35 / 1470 / 15 / 14 / 726 / 176.
+S10 produit : bilan et réponses historiques consultables, Review Handoff Git présenté manquant, SDK lisible, workspace refusé, données inchangées. Consultation UI authentifiée réservée à Morris. Aucun push de branche projet. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Réception Morris non prononcée.
+
+## ÉTAT PRÉCÉDENT — 30/12/2026 — acceptation E4 avec réserves et intégration autorisée
 
 E4 ACCEPTED BY MORRIS WITH CARRIED RESERVES. RECETTE R01-R07 ACCEPTED BY MORRIS. R08 SECOND-ACCOUNT RECETTE DEFERRED. TWO-ACCOUNT REAL QUALIFICATION NOT FULLY PROVEN. E4 INTEGRATION AUTHORIZED. CLOSURE PENDING MERGE AND POST-MERGE CI.
 Candidat de construction `34245c95ab17191d905aad7fa16697aef9cca7d7`, arbre web `89ab86b4bb8148d92920ced530abf705157002fa`. RECETTE build `07DjrE49_JJ7dGhEulDjb`. DEV build `mBzLbR4SlQD7vR6dlCub-`.

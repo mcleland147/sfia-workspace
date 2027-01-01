@@ -734,3 +734,27 @@ La publication du code effectivement servi en Quality DEV et du Review Handoff r
 Les quatre points soumis à validation dans l'addendum sont approuvés par Morris le 13/12/2026 : maintien de V0.13 et section de convergence ; convergence de la provenance et de la lecture/projection partagée sans nouveau moteur, store ou cache persistant de droits ; report de la présentation générale de l'activité au chantier transverse avec exceptions pour vérité des états et protections N07 ; priorité de la consolidation avant qualification intégrée, objectif de performance candidat à mesurer et confirmer.
 
 **Limites de la revue :** revue ciblée du code propriétaire, des en-têtes des handoffs, des sections pertinentes de conception et des captures/vidéo ; ni audit exhaustif de tous les consommateurs, ni exécution de tests, ni inspection indépendante du runtime ou de la DB. Les hypothèses de cause temporelle et les risques de divergence de droits restent à reproduire. Le nouveau cahier de suivi est factuel et non normatif.
+
+## 10. As-built — restitution source-aware du bilan (01/01/2027)
+
+Correctif post-construction ML5/R5. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Réception Morris non prononcée.
+
+Une pièce absente, non collectée, refusée ou d'origine indéterminée n'est plus assimilée à une révocation globale. `contentAuthorized` reste le droit Git / handoff / productions / workspace. `sdkAuthorized` reste le droit du rapport SDK. Aucun remplacement global de `contentAuthorized` par `contentAuthorized || sdkAuthorized`.
+
+- Conversation, acquis dérivés et continuité : une tentative reste consultable si le contenu Git est autorisé, ou si le SDK l'est et que la raison n'est pas `ACCESS_NOT_CURRENT`.
+- Bilan canonique : les sources `CONSULTED` / `PARTIAL` restent le mécanisme de provenance. Un bilan dont la consultation enregistrée ne dépend que de sources encore autorisées reste lisible. Un bilan historique sans `consulted` reste restreint si le contenu Git n'est pas autorisé. Une révocation réelle `ACCESS_NOT_CURRENT` continue de masquer les dérivés conversationnels.
+- Copie runtime du rapport SDK : une ligne `RUNTIME_COLLECTED` dont le texte est le rapport SDK n'est pas un Review Handoff Git. La ligne historique reste stockée. La projection la présente comme pièce Git manquante.
+
+Le Review Handoff produit reste obligatoire. Son absence est une limite explicite, pas une interdiction d'analyser les sources encore autorisées.
+
+## 11. As-built — convergence de la provenance consultée (01/01/2027)
+
+Correctif transverse post-construction ML5/R5. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Réception Morris non prononcée.
+
+Le résolveur `sourceRefRestricted` reconnaît désormais les références effectivement produites par les lecteurs D4 et d'import : `subject:`, `acquis:`, `open_point:` et `imported_source:`. La résolution réutilise l'appartenance Pilote, la préparation du projet, l'identité et l'empreinte lorsqu'elle est enregistrée. Une référence forgée, introuvable ou d'un autre dossier reste refusée.
+
+Un sujet D4 n'autorise pas la divulgation de tous ses contenus dérivés. Si un acquis, un point ouvert ou une synthèse du sujet dépend d'une réalisation dont la consultation n'est plus permise, le bilan qui a consulté ce sujet reste restreint. Le lecteur `read_subject_knowledge` applique le même filtre propriétaire et masque les énoncés dérivés déjà retenus.
+
+L'analyse de réalisation et la continuité Nora n'exposent plus une analyse lorsque le bilan canonique est restreint. Les acquis du premier correctif restent inchangés : `contentAuthorized` n'est pas remplacé par `contentAuthorized || sdkAuthorized` ; `ACCESS_NOT_CURRENT` reste restrictif ; le droit SDK n'ouvre aucun droit Git ou workspace.
+
+Les références seulement découvertes, refusées ou non consultées ne deviennent pas des dépendances. Aucune réécriture des bilans historiques. Le rétablissement de la consultation vient de la lecture, pas d'une modification des données.

@@ -5,7 +5,10 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { conversationTurnCommands, effectAttempts, knowledgeAcquis } from "@/db/schema";
-import { resolveStudioRestitutionAccess } from "@/domains/proofs/studio-qualification";
+import {
+  derivedRestitutionConsultable,
+  resolveStudioRestitutionAccess,
+} from "@/domains/proofs/studio-qualification";
 
 /** Shown when a reply depends on a source that can no longer be segmented safely. */
 export const WITHHELD_DERIVED_RESPONSE =
@@ -60,7 +63,19 @@ async function attemptStillConsultableNow(pilotId: string, attemptId: string): P
     projectId: attempt.projectId,
     attemptId,
   });
-  return access.contentAuthorized;
+  // Missing, uncollected or undetermined Git content is not a global revocation.
+  // A real ACCESS_NOT_CURRENT revocation still withholds the derived reply.
+  return derivedRestitutionConsultable(access);
+}
+
+/** True when a stored provenance depends on a realization that is no longer consultable. */
+export async function derivedProvenanceRestricted(
+  pilotId: string,
+  provenanceJson: string,
+): Promise<boolean> {
+  const attemptId = realizationAttemptId(provenanceJson);
+  if (!attemptId) return false;
+  return !(await attemptStillConsultable(pilotId, attemptId));
 }
 
 export async function filterAcquisForConsultation<T extends { provenanceJson: string }>(

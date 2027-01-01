@@ -18,7 +18,11 @@ import {
   knowledgeSubjects,
 } from "@/db/schema";
 import { getPreparationContext } from "@/domains/preparation/service";
-import { filterAcquisForConsultation } from "@/domains/knowledge/derived-consultation";
+import {
+  filterAcquisForConsultation,
+  withheldDerivedStatements,
+  scrubRestrictedValue,
+} from "@/domains/knowledge/derived-consultation";
 import { emitObs } from "@/lib/observability";
 import { pageTextRead } from "./text-read-window";
 
@@ -1364,6 +1368,9 @@ export async function readSubjectKnowledge(
     .orderBy(asc(knowledgeOpenPoints.id))
     .offset(openOffset)
     .limit(pageSize);
+  const visibleAcquis = await filterAcquisForConsultation(scope.pilotId, acquisRows);
+  const visibleOpen = await filterAcquisForConsultation(scope.pilotId, openRows);
+  const hidden = await withheldDerivedStatements(scope.pilotId, scope.preparationId);
   const acquisCount = Number(acquisTotal);
   const openCount = Number(openTotal);
   const subjectAcquis = await db
@@ -1372,6 +1379,7 @@ export async function readSubjectKnowledge(
       subjectId: knowledgeAcquis.subjectId,
       statement: knowledgeAcquis.statement,
       status: knowledgeAcquis.status,
+      provenanceJson: knowledgeAcquis.provenanceJson,
     })
     .from(knowledgeAcquis)
     .where(
@@ -1381,10 +1389,16 @@ export async function readSubjectKnowledge(
         eq(knowledgeAcquis.ownerPilotId, scope.pilotId),
       ),
     );
+  const visibleSubjectAcquis = await filterAcquisForConsultation(scope.pilotId, subjectAcquis);
+  const visibleAcquisIds = new Set(visibleSubjectAcquis.map((row) => row.id));
   const { loadKnowledgeRelationStates } = await import("@/domains/knowledge/knowledge-relations");
   const relationStates = (
-    await loadKnowledgeRelationStates(scope.pilotId, [scope.preparationId], subjectAcquis)
-  ).filter((state) => state.subjectId === subject.id);
+    await loadKnowledgeRelationStates(scope.pilotId, [scope.preparationId], visibleSubjectAcquis)
+  ).filter((state) =>
+    state.subjectId === subject.id &&
+    visibleAcquisIds.has(state.leftAcquisId) &&
+    visibleAcquisIds.has(state.rightAcquisId),
+  );
   const relationOffset = Math.max(input.relationOffset ?? 0, 0);
   const relationPageSize = 8;
   const relationPage = relationStates.slice(relationOffset, relationOffset + relationPageSize);
@@ -1408,14 +1422,14 @@ export async function readSubjectKnowledge(
     summary: summary
       ? {
           revisionNumber: summary.revisionNumber,
-          markdown: summarySlice,
+          markdown: scrubRestrictedValue(summarySlice, hidden),
           totalChars: summaryText.length,
           charOffset: summaryStart,
           nextCharOffset: summaryComplete ? null : summaryNext,
           sourceMessageIds: messageIdsFromProvenance(summary.provenanceJson),
         }
       : null,
-    acquis: acquisRows.map((row) => ({
+    acquis: visibleAcquis.map((row) => ({
       id: row.id,
       kind: row.kind,
       statement: row.statement,
@@ -1423,7 +1437,7 @@ export async function readSubjectKnowledge(
     })),
     acquisTotal: acquisCount,
     nextAcquisOffset,
-    openPoints: openRows.map((row) => ({
+    openPoints: visibleOpen.map((row) => ({
       id: row.id,
       statement: row.statement,
       sourceMessageIds: messageIdsFromProvenance(row.provenanceJson),
