@@ -1,0 +1,13 @@
+test_fixture_catalog_count (test_demo_migration.DemoMigrationTests) ... ok
+test_generate_deterministic_hashes (test_demo_migration.DemoMigrationTests) ... ok
+test_malformed_config (test_demo_migration.DemoMigrationTests) ... ok
+test_path_confinement_negative (test_demo_migration.DemoMigrationTests) ... ok
+test_precheck_rejects_unc (test_demo_migration.DemoMigrationTests) ... ok
+test_rollback_scenarios (test_demo_migration.DemoMigrationTests) ... ok
+test_sync_conflict_stops (test_demo_migration.DemoMigrationTests) ... ok
+test_sync_preserves_source (test_demo_migration.DemoMigrationTests) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.166s
+
+OK
