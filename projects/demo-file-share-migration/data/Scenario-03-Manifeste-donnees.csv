@@ -1,0 +1,5 @@
+partage;volume_theorique_go;nombre_fichiers_theorique;types_representes;cas_particuliers;nombre_fichiers_fixture_propose;fichier_temoin_relatif
+Commun;600;180000;txt |  csv |  pdf |  docx;Espaces |  accents |  dossier vide;12;Information\bienvenue.txt
+Finance;400;95000;xlsx |  csv |  pdf |  txt;"Fichier verrouillé à simuler ou tester si possible; fichier vide";10;Cloture\controle.csv
+RH;250;70000;pdf |  docx |  txt;"Caractères accentués; accès refusé hors groupe";8;Procedures\accueil.txt
+Technique;750;210000;txt |  csv |  json |  zip;"Arborescence profonde; chemin long; dépendance applicative";14;Applicatif\referentiel.json
