@@ -14,7 +14,7 @@ import {
   realizationHandoffs,
   realizationQualifications,
 } from "@/db/schema";
-import { getRealizationHandoff } from "@/domains/execution/cursor-handoff";
+import { getRealizationHandoff, isRuntimeSdkCopyNotGitHandoff } from "@/domains/execution/cursor-handoff";
 import { assessRealizationDossier } from "@/domains/execution/realization-dossier";
 import type { CursorExecutionPlan, CursorLiveProjection } from "@/domains/execution/types";
 import {
@@ -78,6 +78,28 @@ export function localProvenanceEstablished(input: {
 }): boolean {
   if (input.effectProviderMode !== "SCRIPTED") return false;
   return (input.repository ?? null) === (input.mandatedRepository ?? null);
+}
+
+export { isRuntimeSdkCopyNotGitHandoff };
+
+/**
+ * Derived conversation and bilan restitution may use still-authorized sources.
+ * This does not grant Git, workspace, production or Review Handoff rights.
+ * A real Git revocation stays restrictive.
+ */
+export function derivedRestitutionConsultable(access: {
+  contentAuthorized: boolean;
+  sdkAuthorized: boolean;
+  reason: StudioRestitutionAccess["reason"];
+}): boolean {
+  if (access.contentAuthorized) return true;
+  if (access.reason === "ACCESS_NOT_CURRENT") return false;
+  if (!access.sdkAuthorized) return false;
+  return (
+    access.reason === "SDK_ONLY" ||
+    access.reason === "ORIGIN_UNDETERMINED" ||
+    access.reason === "MISSING"
+  );
 }
 
 function sdkReportAuthorized(live: CursorLiveProjection | null): boolean {
@@ -161,7 +183,41 @@ async function resolveStudioRestitutionAccessNow(input: {
     live = null;
   }
   const sdkAuthorized = sdkReportAuthorized(live);
-  if (!view.handoff) {
+  let gitHandoff = view.handoff;
+  if (gitHandoff) {
+    const stored = (
+      await db
+        .select({
+          reportMarkdown: realizationHandoffs.reportMarkdown,
+          manifestJson: realizationHandoffs.manifestJson,
+        })
+        .from(realizationHandoffs)
+        .where(
+          and(
+            eq(realizationHandoffs.id, gitHandoff.id),
+            eq(realizationHandoffs.pilotId, input.pilotId),
+            eq(realizationHandoffs.projectId, input.projectId),
+          ),
+        )
+        .limit(1)
+    )[0];
+    let storedManifest: HandoffManifest | null = null;
+    try {
+      storedManifest = stored?.manifestJson ? (JSON.parse(stored.manifestJson) as HandoffManifest) : null;
+    } catch {
+      storedManifest = null;
+    }
+    if (
+      isRuntimeSdkCopyNotGitHandoff({
+        live,
+        reportMarkdown: stored?.reportMarkdown ?? null,
+        manifest: storedManifest,
+      })
+    ) {
+      gitHandoff = null;
+    }
+  }
+  if (!gitHandoff) {
     const repository = declaredRepository(plan, live);
     const gate = await studioRepositoryGate({
       pilotId: input.pilotId,
@@ -209,11 +265,11 @@ async function resolveStudioRestitutionAccessNow(input: {
       reason: allowed ? "AUTHORIZED" : "ACCESS_NOT_CURRENT",
       repositoryDeclared: true,
       handoff: {
-        id: view.handoff.id,
-        status: view.handoff.status,
-        integrityHash: allowed ? view.handoff.integrityHash : null,
-        reportMarkdown: allowed ? view.handoff.reportMarkdown : null,
-        manifest: allowed ? view.handoff.manifest : null,
+        id: gitHandoff.id,
+        status: gitHandoff.status,
+        integrityHash: allowed ? gitHandoff.integrityHash : null,
+        reportMarkdown: allowed ? gitHandoff.reportMarkdown : null,
+        manifest: allowed ? gitHandoff.manifest : null,
       },
     };
   }
@@ -229,8 +285,8 @@ async function resolveStudioRestitutionAccessNow(input: {
       reason: "ORIGIN_UNDETERMINED",
       repositoryDeclared: Boolean(repository),
       handoff: {
-        id: view.handoff.id,
-        status: view.handoff.status,
+        id: gitHandoff.id,
+        status: gitHandoff.status,
         integrityHash: null,
         reportMarkdown: null,
         manifest: null,
@@ -243,7 +299,7 @@ async function resolveStudioRestitutionAccessNow(input: {
       .from(realizationHandoffs)
       .where(
         and(
-          eq(realizationHandoffs.id, view.handoff.id),
+          eq(realizationHandoffs.id, gitHandoff.id),
           eq(realizationHandoffs.pilotId, input.pilotId),
           eq(realizationHandoffs.projectId, input.projectId),
         ),
@@ -270,8 +326,8 @@ async function resolveStudioRestitutionAccessNow(input: {
     reason: "LOCAL_PROVENANCE",
     repositoryDeclared: Boolean(repository),
     handoff: {
-      id: view.handoff.id,
-      status: view.handoff.status,
+      id: gitHandoff.id,
+      status: gitHandoff.status,
       integrityHash: row?.integrityHash ?? null,
       reportMarkdown: report && !report.restricted && !report.tooLarge ? report.text : null,
       manifest,

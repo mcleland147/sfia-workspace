@@ -405,13 +405,17 @@ async function assessBilanRestriction(input: {
       const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
       const access = await resolveStudioRestitutionAccess(input);
       const derived = await derivedSourcesRestricted(input.bilan, input.pilotId, input.projectId, input.attemptId);
-      if (!access.contentAuthorized || derived) {
-        return {
-          restricted: true,
-          reason: !access.contentAuthorized ? access.reason : "DERIVED_SOURCE_RESTRICTED",
-        };
+      if (derived) {
+        return { restricted: true, reason: "DERIVED_SOURCE_RESTRICTED" };
       }
-      return { restricted: false, reason: null };
+      if (access.contentAuthorized) return { restricted: false, reason: null };
+      // Historical bilans without recorded consultation stay restricted when Git content is not authorized.
+      if (input.bilan.consulted == null) {
+        return { restricted: true, reason: access.reason };
+      }
+      const { derivedRestitutionConsultable } = await import("./studio-qualification");
+      if (derivedRestitutionConsultable(access)) return { restricted: false, reason: null };
+      return { restricted: true, reason: access.reason };
     },
   );
 }
@@ -551,7 +555,11 @@ export async function recoverPersistedBilan(input: {
     attemptId: input.admission.attemptId,
   });
   const derived = await derivedSourcesRestricted(bilan, input.pilotId, input.projectId, input.admission.attemptId);
-  if (!access.contentAuthorized || derived) {
+  const { derivedRestitutionConsultable } = await import("./studio-qualification");
+  const readable =
+    !derived &&
+    (access.contentAuthorized || (bilan.consulted != null && derivedRestitutionConsultable(access)));
+  if (!readable) {
     return {
       result: "already_recorded" as const,
       effectRecorded: true as const,

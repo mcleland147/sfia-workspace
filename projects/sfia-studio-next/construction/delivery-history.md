@@ -1,4 +1,9 @@
-## ÉTAT COURANT — 30/12/2026 — acceptation E4 avec réserves et intégration autorisée
+## ÉTAT COURANT — 01/01/2027 — correctif local de restitution du bilan
+
+CORRECTIVE CANDIDATE IN CONSTRUCTION. Branche locale `fix/next-realization-bilan-restitution`, base `origin/main` `c3f8895804ab0df784f16fe27775430e6e675355`. Aucun push de branche projet. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Réception Morris non prononcée.
+Le correctif rend la restitution du bilan et des réponses Nora source-aware lorsque le Review Handoff Git est absent ou d'origine indéterminée, sans élargir les droits Git. Livraison DEV puis RECETTE prévue dans le même cycle après le commit technique.
+
+## ÉTAT PRÉCÉDENT — 30/12/2026 — acceptation E4 avec réserves et intégration autorisée
 
 E4 ACCEPTED BY MORRIS WITH CARRIED RESERVES. RECETTE R01-R07 ACCEPTED BY MORRIS. R08 SECOND-ACCOUNT RECETTE DEFERRED. TWO-ACCOUNT REAL QUALIFICATION NOT FULLY PROVEN. E4 INTEGRATION AUTHORIZED. CLOSURE PENDING MERGE AND POST-MERGE CI.
 Candidat de construction `34245c95ab17191d905aad7fa16697aef9cca7d7`, arbre web `89ab86b4bb8148d92920ced530abf705157002fa`. RECETTE build `07DjrE49_JJ7dGhEulDjb`. DEV build `mBzLbR4SlQD7vR6dlCub-`.

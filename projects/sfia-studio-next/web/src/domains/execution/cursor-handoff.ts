@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { effectAttempts, realizationHandoffs } from "@/db/schema";
@@ -15,6 +16,32 @@ import type { CursorExecutionPlan, CursorLiveProjection } from "./types";
 
 export type { HandoffManifest } from "./handoff-integrity";
 export { handoffIntegrityHash } from "./handoff-integrity";
+
+function sha256Text(value: string): string {
+  return createHash("sha256").update(value, "utf8").digest("hex");
+}
+
+/**
+ * A RUNTIME_COLLECTED row whose text is the SDK report is not a Git Review Handoff.
+ * Historical rows stay stored; only the current qualification changes.
+ */
+export function isRuntimeSdkCopyNotGitHandoff(input: {
+  live: CursorLiveProjection | null;
+  reportMarkdown: string | null | undefined;
+  manifest: HandoffManifest | Record<string, unknown> | null | undefined;
+}): boolean {
+  const acquisition =
+    input.manifest && typeof input.manifest === "object"
+      ? (input.manifest as { _provenance?: { acquisition?: string } })._provenance?.acquisition
+      : undefined;
+  if (acquisition !== "RUNTIME_COLLECTED") return false;
+  const gitAvailability = input.live?.tripleRestitution?.handoff?.availability;
+  if (gitAvailability && gitAvailability !== "not_received") return false;
+  const sdk = input.live?.sdkOriginalReport?.originalText?.trim() ?? "";
+  const report = input.reportMarkdown?.trim() ?? "";
+  if (!sdk || !report) return false;
+  return sdk === report || sha256Text(sdk) === sha256Text(report);
+}
 
 export type HandoffProvenance = {
   /** How Studio obtained the report — never inferred from hash alone. */
@@ -142,6 +169,15 @@ export async function ingestRealizationHandoff(input: {
   if (!report.trim()) {
     status = "INCOMPLETE";
     limits.push("REPORT_EMPTY");
+  }
+  if (
+    isRuntimeSdkCopyNotGitHandoff({
+      live,
+      reportMarkdown: report,
+      manifest: { _provenance: provenance },
+    })
+  ) {
+    limits.push("RUNTIME_SDK_COPY_NOT_GIT_HANDOFF");
   }
   // C13 — early handoff before terminal observation stays honest (INCOMPLETE).
   if (
@@ -341,9 +377,10 @@ async function readRealizationHandoffNow(input: {
       .limit(1)
   )[0];
   let repository: string | null = null;
+  let live: CursorLiveProjection | null = null;
   try {
     const plan = JSON.parse(attempt?.planJson || "{}") as CursorExecutionPlan;
-    const live = JSON.parse(attempt?.resultJson || "{}") as CursorLiveProjection;
+    live = JSON.parse(attempt?.resultJson || "{}") as CursorLiveProjection;
     repository =
       plan.gitScope?.repositoryFullName ??
       live.tripleRestitution?.handoff.repository ??
@@ -351,6 +388,27 @@ async function readRealizationHandoffNow(input: {
       null;
   } catch {
     repository = null;
+    live = null;
+  }
+  let storedManifest: HandoffManifest | null = null;
+  try {
+    storedManifest = JSON.parse(row.manifestJson || "{}") as HandoffManifest;
+  } catch {
+    storedManifest = null;
+  }
+  if (
+    isRuntimeSdkCopyNotGitHandoff({
+      live,
+      reportMarkdown: row.reportMarkdown,
+      manifest: storedManifest,
+    })
+  ) {
+    return {
+      status: "MISSING" as const,
+      currentAccess: "inaccessible" as const,
+      handoff: null,
+      limits: ["REPORT_MISSING", "RUNTIME_SDK_COPY_NOT_GIT_HANDOFF"],
+    };
   }
   const allowed = await repositoryReadCurrentlyAllowed({
     pilotId: input.pilotId,

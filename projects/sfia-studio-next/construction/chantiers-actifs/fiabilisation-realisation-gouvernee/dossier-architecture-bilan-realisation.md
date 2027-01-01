@@ -734,3 +734,15 @@ La publication du code effectivement servi en Quality DEV et du Review Handoff r
 Les quatre points soumis à validation dans l'addendum sont approuvés par Morris le 13/12/2026 : maintien de V0.13 et section de convergence ; convergence de la provenance et de la lecture/projection partagée sans nouveau moteur, store ou cache persistant de droits ; report de la présentation générale de l'activité au chantier transverse avec exceptions pour vérité des états et protections N07 ; priorité de la consolidation avant qualification intégrée, objectif de performance candidat à mesurer et confirmer.
 
 **Limites de la revue :** revue ciblée du code propriétaire, des en-têtes des handoffs, des sections pertinentes de conception et des captures/vidéo ; ni audit exhaustif de tous les consommateurs, ni exécution de tests, ni inspection indépendante du runtime ou de la DB. Les hypothèses de cause temporelle et les risques de divergence de droits restent à reproduire. Le nouveau cahier de suivi est factuel et non normatif.
+
+## 10. As-built — restitution source-aware du bilan (01/01/2027)
+
+Correctif post-construction ML5/R5. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Réception Morris non prononcée.
+
+Une pièce absente, non collectée, refusée ou d'origine indéterminée n'est plus assimilée à une révocation globale. `contentAuthorized` reste le droit Git / handoff / productions / workspace. `sdkAuthorized` reste le droit du rapport SDK. Aucun remplacement global de `contentAuthorized` par `contentAuthorized || sdkAuthorized`.
+
+- Conversation, acquis dérivés et continuité : une tentative reste consultable si le contenu Git est autorisé, ou si le SDK l'est et que la raison n'est pas `ACCESS_NOT_CURRENT`.
+- Bilan canonique : les sources `CONSULTED` / `PARTIAL` restent le mécanisme de provenance. Un bilan dont la consultation enregistrée ne dépend que de sources encore autorisées reste lisible. Un bilan historique sans `consulted` reste restreint si le contenu Git n'est pas autorisé. Une révocation réelle `ACCESS_NOT_CURRENT` continue de masquer les dérivés conversationnels.
+- Copie runtime du rapport SDK : une ligne `RUNTIME_COLLECTED` dont le texte est le rapport SDK n'est pas un Review Handoff Git. La ligne historique reste stockée. La projection la présente comme pièce Git manquante.
+
+Le Review Handoff produit reste obligatoire. Son absence est une limite explicite, pas une interdiction d'analyser les sources encore autorisées.
