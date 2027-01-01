@@ -765,7 +765,14 @@ export async function loadRealizationAnalysisForContinuity(input: {
     attemptId: input.attemptId,
   });
   const gitRevoked = access.reason === "ACCESS_NOT_CURRENT" && !access.contentAuthorized;
-  const analysisVisible = access.contentAuthorized || (access.sdkAuthorized && !gitRevoked);
+  const { isCanonicalBilanRestricted } = await import("./realization-bilan");
+  const bilanRestricted = await isCanonicalBilanRestricted({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    attemptId: input.attemptId,
+  });
+  const analysisVisible =
+    !bilanRestricted && (access.contentAuthorized || (access.sdkAuthorized && !gitRevoked));
   const analysis = analysisVisible ? parseRealizationAnalysis(row.limitsJson) : null;
   const limits = (() => {
     try {

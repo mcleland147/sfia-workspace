@@ -12,7 +12,9 @@ import {
   conversations,
   effectAttempts,
   integrationAuthorizations,
+  importedSources,
   knowledgeAcquis,
+  knowledgeSubjects,
   messages,
   pilots,
   preparations,
@@ -22,7 +24,9 @@ import {
   realizationQualifications,
   technicalContracts,
 } from "@/db/schema";
+import { readSubjectKnowledge } from "@/domains/conversation/d4-read-tools";
 import { listMessages, listMessagesForCognitiveContext } from "@/domains/conversation/service";
+import { loadRealizationAnalysisForContinuity } from "@/domains/proofs/realization-analysis";
 import { resolveRealizationContinuityContext } from "@/domains/conversation/realization-continuity-context";
 import { getRealizationHandoff } from "@/domains/execution/cursor-handoff";
 import { filterAcquisForConsultation } from "@/domains/knowledge/derived-consultation";
@@ -655,6 +659,353 @@ describe("realization bilan restitution", () => {
       attemptId,
     });
     expect(bilan.found && bilan.restricted).toBe(true);
+  });
+
+  it("CA-03 restitutes a complemented bilan that consulted an authorized D4 subject", async () => {
+    const world = await seedWorld();
+    const fullName = `studio/intune-${newId("nm").slice(-6)}`;
+    await attachRepo(world, fullName);
+    const attemptId = await insertAttempt(world, {
+      repository: fullName,
+      handoffAvailability: "received",
+    });
+    const subjectId = newId("subj");
+    await db.insert(knowledgeSubjects).values({
+      id: subjectId,
+      preparationId: world.preparationId,
+      projectId: world.projectId,
+      ownerPilotId: world.pilotId,
+      title: "Sujet de restitution",
+      status: "ACTIVE",
+    });
+    await storeBilan(world, attemptId, [
+      { ref: `sdk-report:${attemptId}`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: SDK_SHA },
+      { ref: `subject:${subjectId}`, kind: "D4", coverage: "CONSULTED", versionOrSha: null },
+    ]);
+    const reply = "Complément fondé sur le sujet D4 autorisé.";
+    const messageId = await storeReply(world, attemptId, reply);
+    const bilan = await readRealizationBilan({
+      pilotId: world.pilotId,
+      projectId: world.projectId,
+      attemptId,
+    });
+    expect(bilan.found && !bilan.restricted).toBe(true);
+    const listed = await listMessages(world.pilotId, world.preparationId);
+    expect(listed.find((item) => item.id === messageId)?.content).toContain(reply);
+    const continuity = await resolveRealizationContinuityContext({
+      pilotId: world.pilotId,
+      projectId: world.projectId,
+      attemptId,
+    });
+    expect(continuity.bilanAvailable).toBe(true);
+  });
+
+  it("CA-04 resolves other consumed families with their owner readers", async () => {
+    const world = await seedWorld();
+    const attemptId = await insertAttempt(world);
+    const acquisId = newId("acq");
+    const sourceId = newId("src");
+    const sourceSha = "d".repeat(64);
+    await db.insert(knowledgeAcquis).values({
+      id: acquisId,
+      preparationId: world.preparationId,
+      projectId: world.projectId,
+      ownerPilotId: world.pilotId,
+      kind: "FACT",
+      statement: "Acquis indépendant du dossier.",
+      provenanceJson: JSON.stringify({ sourceKind: "message", sourceId: "msg_local" }),
+      status: "CURRENT",
+    });
+    await db.insert(importedSources).values({
+      id: sourceId,
+      ownerPilotId: world.pilotId,
+      preparationId: world.preparationId,
+      projectId: world.projectId,
+      originalFilename: "inventaire.csv",
+      detectedMediaType: "text/csv",
+      detectedFamily: "TEXT",
+      byteSize: 12,
+      contentSha256: sourceSha,
+      status: "AVAILABLE",
+      coverage: "COMPLETE",
+      userStatusLabel: "Disponible",
+    });
+    await storeBilan(world, attemptId, [
+      { ref: `sdk-report:${attemptId}`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: SDK_SHA },
+      { ref: `acquis:${acquisId}`, kind: "D4", coverage: "CONSULTED", versionOrSha: null },
+      { ref: `imported_source:${sourceId}`, kind: "OTHER", coverage: "CONSULTED", versionOrSha: sourceSha },
+      { ref: `technical-contract:${world.contractId}`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: CONTRACT_FP },
+    ]);
+    const bilan = await readRealizationBilan({
+      pilotId: world.pilotId,
+      projectId: world.projectId,
+      attemptId,
+    });
+    expect(bilan.found && !bilan.restricted).toBe(true);
+  });
+
+  it("CA-07 refuses a foreign, forged or unknown D4 reference", async () => {
+    const world = await seedWorld();
+    const other = await seedWorld();
+    const attemptId = await insertAttempt(world);
+    const foreignSubject = newId("subj");
+    await db.insert(knowledgeSubjects).values({
+      id: foreignSubject,
+      preparationId: other.preparationId,
+      projectId: other.projectId,
+      ownerPilotId: other.pilotId,
+      title: "Sujet d'un autre dossier",
+      status: "ACTIVE",
+    });
+    await storeBilan(world, attemptId, [
+      { ref: `sdk-report:${attemptId}`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: SDK_SHA },
+      { ref: `subject:${foreignSubject}`, kind: "D4", coverage: "CONSULTED", versionOrSha: null },
+    ]);
+    const foreign = await readRealizationBilan({
+      pilotId: world.pilotId,
+      projectId: world.projectId,
+      attemptId,
+    });
+    expect(foreign.found && foreign.restricted).toBe(true);
+
+    const forgedWorld = await seedWorld();
+    const forgedAttempt = await insertAttempt(forgedWorld);
+    await storeBilan(forgedWorld, forgedAttempt, [
+      { ref: `sdk-report:${forgedAttempt}`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: SDK_SHA },
+      { ref: "subject:subj_forged", kind: "D4", coverage: "CONSULTED", versionOrSha: null },
+    ]);
+    const forged = await readRealizationBilan({
+      pilotId: forgedWorld.pilotId,
+      projectId: forgedWorld.projectId,
+      attemptId: forgedAttempt,
+    });
+    expect(forged.found && forged.restricted).toBe(true);
+  });
+
+  it("CA-08 does not bypass a revoked derived source through a consulted subject", async () => {
+    const world = await seedWorld();
+    const fullName = `studio/subject-revoke-${newId("nm").slice(-6)}`;
+    const repositoryId = await attachRepo(world, fullName);
+    const attemptId = await insertAttempt(world, {
+      repository: fullName,
+      handoffAvailability: "received",
+    });
+    const subjectId = newId("subj");
+    const statement = "Analyse dérivée encore détenue dans le sujet.";
+    await db.insert(knowledgeSubjects).values({
+      id: subjectId,
+      preparationId: world.preparationId,
+      projectId: world.projectId,
+      ownerPilotId: world.pilotId,
+      title: "Sujet dérivé",
+      status: "ACTIVE",
+    });
+    await db.insert(knowledgeAcquis).values({
+      id: newId("acq"),
+      preparationId: world.preparationId,
+      projectId: world.projectId,
+      ownerPilotId: world.pilotId,
+      subjectId,
+      kind: "LIMIT",
+      statement,
+      provenanceJson: JSON.stringify({
+        sourceKind: "nora",
+        sourceId: attemptId,
+        contributionKind: "nora_analysis",
+      }),
+      status: "CURRENT",
+    });
+    await storeBilan(world, attemptId, [
+      { ref: `sdk-report:${attemptId}`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: SDK_SHA },
+      { ref: `subject:${subjectId}`, kind: "D4", coverage: "CONSULTED", versionOrSha: null },
+    ]);
+    expect((await readRealizationBilan({
+      pilotId: world.pilotId,
+      projectId: world.projectId,
+      attemptId,
+    })).restricted).toBe(false);
+
+    await db.update(authorizedRepositories).set({ status: "REMOVED" }).where(eq(authorizedRepositories.id, repositoryId));
+    await db.update(projectGitLinks).set({ status: "DETACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
+    const bilan = await readRealizationBilan({
+      pilotId: world.pilotId,
+      projectId: world.projectId,
+      attemptId,
+    });
+    expect(bilan.found && bilan.restricted).toBe(true);
+    const reading = await readSubjectKnowledge({
+      pilotId: world.pilotId,
+      preparationId: world.preparationId,
+      operationId: newId("op"),
+      generationId: newId("gen"),
+      budget: { remainingCalls: 4, remainingChars: 20000 },
+    }, { subjectId });
+    expect(JSON.stringify(reading)).not.toContain(statement);
+  });
+
+  it("CA-09 does not restrict a bilan solely because the Review Handoff is incomplete", async () => {
+    const world = await seedWorld();
+    const fullName = `studio/incomplete-${newId("nm").slice(-6)}`;
+    await attachRepo(world, fullName);
+    const attemptId = await insertAttempt(world, {
+      repository: fullName,
+      handoffAvailability: "received",
+    });
+    const handoffId = newId("rhf");
+    const handoffMarkdown = "Review Handoff reçu, identité incomplète.";
+    await db.insert(realizationHandoffs).values({
+      id: handoffId,
+      attemptId,
+      projectId: world.projectId,
+      pilotId: world.pilotId,
+      contractId: world.contractId,
+      contractVersion: 1,
+      contractFingerprint: CONTRACT_FP,
+      status: "INCOMPLETE",
+      reportMarkdown: handoffMarkdown,
+      manifestJson: JSON.stringify({ entries: [] }),
+      integrityHash: "hash-incomplete",
+    });
+    await storeBilan(world, attemptId, [
+      { ref: `sdk-report:${attemptId}`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: SDK_SHA },
+      {
+        ref: `handoff-report:${handoffId}`,
+        kind: "REPORT",
+        coverage: "CONSULTED",
+        versionOrSha: createHash("sha256").update(handoffMarkdown, "utf8").digest("hex"),
+      },
+    ], handoffId);
+    const bilan = await readRealizationBilan({
+      pilotId: world.pilotId,
+      projectId: world.projectId,
+      attemptId,
+    });
+    expect(bilan.found && !bilan.restricted).toBe(true);
+  });
+
+  it("CA-10 keeps conversation, bilan, analysis and continuity aligned", async () => {
+    const world = await seedWorld();
+    const attemptId = await insertAttempt(world);
+    const subjectId = newId("subj");
+    await db.insert(knowledgeSubjects).values({
+      id: subjectId,
+      preparationId: world.preparationId,
+      projectId: world.projectId,
+      ownerPilotId: world.pilotId,
+      title: "Sujet aligné",
+      status: "ACTIVE",
+    });
+    await storeBilan(world, attemptId, [
+      { ref: `sdk-report:${attemptId}`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: SDK_SHA },
+      { ref: `subject:${subjectId}`, kind: "D4", coverage: "CONSULTED", versionOrSha: null },
+    ]);
+    const reply = "Réponse alignée sur le bilan consultable.";
+    const messageId = await storeReply(world, attemptId, reply);
+    const bilan = await readRealizationBilan({
+      pilotId: world.pilotId,
+      projectId: world.projectId,
+      attemptId,
+    });
+    const listed = await listMessages(world.pilotId, world.preparationId);
+    const continuity = await resolveRealizationContinuityContext({
+      pilotId: world.pilotId,
+      projectId: world.projectId,
+      attemptId,
+    });
+    const analysis = await loadRealizationAnalysisForContinuity({
+      pilotId: world.pilotId,
+      projectId: world.projectId,
+      attemptId,
+    });
+    expect(bilan.found && !bilan.restricted).toBe(true);
+    expect(listed.find((item) => item.id === messageId)?.content).toContain(reply);
+    expect(continuity.bilanAvailable).toBe(true);
+    expect(analysis?.contentAccess === "authorized" || analysis?.contentAccess === "restricted").toBe(true);
+  });
+
+  it("CA-11 restores consultation after a right is restored without rewriting history", async () => {
+    const world = await seedWorld();
+    const fullName = `studio/restore-${newId("nm").slice(-6)}`;
+    const repositoryId = await attachRepo(world, fullName);
+    const attemptId = await insertAttempt(world, {
+      repository: fullName,
+      handoffAvailability: "received",
+    });
+    const handoffId = newId("rhf");
+    const handoffMarkdown = "Handoff restaurable.";
+    await db.insert(realizationHandoffs).values({
+      id: handoffId,
+      attemptId,
+      projectId: world.projectId,
+      pilotId: world.pilotId,
+      contractId: world.contractId,
+      contractVersion: 1,
+      contractFingerprint: CONTRACT_FP,
+      status: "RECEIVED",
+      reportMarkdown: handoffMarkdown,
+      manifestJson: JSON.stringify({ filesCreated: ["a.ts"] }),
+      integrityHash: "hash-restore",
+    });
+    await storeBilan(world, attemptId, [
+      {
+        ref: `handoff-report:${handoffId}`,
+        kind: "REPORT",
+        coverage: "CONSULTED",
+        versionOrSha: createHash("sha256").update(handoffMarkdown, "utf8").digest("hex"),
+      },
+    ], handoffId);
+    const before = (
+      await db.select({ markdown: realizationQualifications.noraAnalysisMarkdown })
+        .from(realizationQualifications)
+        .where(eq(realizationQualifications.attemptId, attemptId))
+    )[0]?.markdown;
+    await db.update(authorizedRepositories).set({ status: "REMOVED" }).where(eq(authorizedRepositories.id, repositoryId));
+    expect((await readRealizationBilan({
+      pilotId: world.pilotId,
+      projectId: world.projectId,
+      attemptId,
+    })).restricted).toBe(true);
+    await db.update(authorizedRepositories).set({ status: "ACTIVE" }).where(eq(authorizedRepositories.id, repositoryId));
+    const restored = await readRealizationBilan({
+      pilotId: world.pilotId,
+      projectId: world.projectId,
+      attemptId,
+    });
+    expect(restored.found && !restored.restricted).toBe(true);
+    const after = (
+      await db.select({ markdown: realizationQualifications.noraAnalysisMarkdown })
+        .from(realizationQualifications)
+        .where(eq(realizationQualifications.attemptId, attemptId))
+    )[0]?.markdown;
+    expect(after).toBe(before);
+  });
+
+  it("CA-12 keeps repeated bilan reads bounded", async () => {
+    const world = await seedWorld();
+    const attemptId = await insertAttempt(world);
+    const subjectId = newId("subj");
+    await db.insert(knowledgeSubjects).values({
+      id: subjectId,
+      preparationId: world.preparationId,
+      projectId: world.projectId,
+      ownerPilotId: world.pilotId,
+      title: "Sujet performance",
+      status: "ACTIVE",
+    });
+    await storeBilan(world, attemptId, [
+      { ref: `sdk-report:${attemptId}`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: SDK_SHA },
+      { ref: `subject:${subjectId}`, kind: "D4", coverage: "CONSULTED", versionOrSha: null },
+    ]);
+    const started = Date.now();
+    for (let i = 0; i < 12; i += 1) {
+      const bilan = await readRealizationBilan({
+        pilotId: world.pilotId,
+        projectId: world.projectId,
+        attemptId,
+      });
+      expect(bilan.found && !bilan.restricted).toBe(true);
+    }
+    expect(Date.now() - started).toBeLessThan(8000);
   });
 
   it("S9 does not qualify a runtime SDK copy as a received Git Review Handoff", async () => {

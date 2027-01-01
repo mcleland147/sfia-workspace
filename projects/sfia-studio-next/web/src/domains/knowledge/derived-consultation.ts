@@ -68,6 +68,16 @@ async function attemptStillConsultableNow(pilotId: string, attemptId: string): P
   return derivedRestitutionConsultable(access);
 }
 
+/** True when a stored provenance depends on a realization that is no longer consultable. */
+export async function derivedProvenanceRestricted(
+  pilotId: string,
+  provenanceJson: string,
+): Promise<boolean> {
+  const attemptId = realizationAttemptId(provenanceJson);
+  if (!attemptId) return false;
+  return !(await attemptStillConsultable(pilotId, attemptId));
+}
+
 export async function filterAcquisForConsultation<T extends { provenanceJson: string }>(
   pilotId: string,
   rows: T[],
