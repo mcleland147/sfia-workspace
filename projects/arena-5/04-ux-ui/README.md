@@ -660,3 +660,8 @@ Snapshot Figma `2438812160192571401` : 12 frames éditables (6 par thème), 24 t
 ## DUX-02 · INC-01 UX/UI V1.0 VALIDÉE AVEC RÉSERVES — couverture ciblée
 
 30 décembre 2026 (Europe/Paris) : Aibō valide en bloc les deux EPICs du backlog INC-01 sur présentation des 68 frames et réserves (« ok go »). Voir [contrat de référence et inventaire par US/frame](INC-01.md). Les réserves de DUX-01 restent applicables aux autres lots ; pour INC-01, les maquettes connexion/récupération/déconnexion, mobile et états de lecture/navigation sont couvertes. Contrat visuel détaillé et comparaison runtime restent des gates avant code et validation ; aucune preuve de fonctionnalité ni DESIGN READY global. Prochain cycle : 07 local AP-01, qualification seule avant mandat distinct.
+
+
+## DUX-03 · INC-02 UX/UI V1.0 VALIDÉE AVEC RÉSERVES — couverture ciblée
+
+1er janvier 2027 (Europe/Paris) : GO Aibō de revue groupée, règles de remboursement hors acompte, corrections desktop et déclinaison mobile principale. [Contrat UX et inventaire INC-02](INC-02.md) : 5 EPICs, 10 US, 70 frames desktop et 28 mobiles (clair/sombre), version Figma `2439447836806909591`. Maquettes statiques ; mobile non exhaustif, parité visuelle/runtime à prouver. Cycle 04 ciblé clôturé avec réserves ; cycle 04 global suspendu hors lots qualifiés. [Backlog INC-02 V1.0](../06-backlog/INC-02.md), cycle 05 clôturé pour le périmètre. Qualification technique avant delivery ; aucun code.
