@@ -1,10 +1,10 @@
-# Review Pack FULL — Correctif transverse de restitution des bilans
+# Review Pack FULL — Intégration des deux correctifs de restitution des bilans
 
-Date : 2027-01-01 17:55 CET
-Cycle : 8 — Delivery / implémentation
-Typologie : RUN — correction transverse
+Date : 2027-01-01 19:40 CET
+Cycle : 8 — Delivery RUN
+Typologie : RUN — intégration
 Profil : Critical
-Mandat : correction transverse post-construction ML5/R5
+Mandat : intégration conditionnelle des deux correctifs de restitution
 Méthode : SFIA v2.6
 Review Pack : FULL
 Review Handoff engineering : required / publish-in-cycle
@@ -17,246 +17,340 @@ Effort attesté : non attesté
 
 ## Verdict
 
-CORRECTIVE CANDIDATE DELIVERED — READY FOR MORRIS TARGETED RECETTE ACCEPTANCE
+BLOCKED — D4 CONFIDENTIALITY GATE FAILED — NO PUSH — NO PR — NO MERGE
 
-Les anomalies ne sont pas clôturées. Réception Morris non prononcée.
+Le gate préalable de confidentialité D4 n'est pas PASS. Des fuites ont été observées sur les invariants 2, 3, 4 et 5. L'intégration s'arrête avant publication de la branche projet. Aucune correction supplémentaire n'était autorisée par ce mandat.
+
 R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
-Aucun push de branche projet. Aucune PR. Aucun merge.
 
-## 1. Git Truth Check
+## 1. Objectif et autorité
 
-Initial et final de construction :
+Intégrer dans une seule PR les deux correctifs de restitution :
 
-| Élément | Valeur |
+- Portail de suivi des demandes internes : bilan d'une réalisation sans dépôt Git nommé.
+- Reporting de déploiement Intune : bilan après complément ayant consulté des références D4.
+
+Morris a observé le rétablissement des restitutions dans Studio et a donné un GO conditionnel. Ce GO ne couvrait la chaîne d'intégration que si tous les gates étaient PASS.
+
+Réception ciblée de Morris, telle que portée par le mandat :
+
+- Rétablissement constaté : restitution du bilan Portail sans Git nommé ; restitution du bilan Intune après complément D4.
+- Réserves maintenues, hors périmètre de ce cycle : Review Handoff métier Intune INCOMPLETE ; libellé de réalisation terminée avec retour partiel ; réserves fonctionnelles du classeur Excel ; finalisation administrative du projet démonstratif ; qualification REAL complète à deux comptes.
+
+Ces réserves n'ont pas été traitées.
+
+## 2. Local Git Truth Check
+
+| Contrôle | Observé |
 | --- | --- |
-| Worktree | `/Users/morris/Projects/sfia-wt-next-bilan-restitution` |
+| Dépôt | `/Users/morris/Projects/sfia-wt-next-bilan-restitution` |
 | Branche | `fix/next-realization-bilan-restitution` |
-| HEAD initial | `eb0b11be2d1212c5a048c36f83048ca316bcdae4` |
-| `origin/main` / merge-base | `c3f8895804ab0df784f16fe27775430e6e675355` |
+| HEAD | `a16cf944c94f42571912d562eb54486ef14b7cee` |
+| origin/main | `c3f8895804ab0df784f16fe27775430e6e675355` |
+| merge-base | `c3f8895804ab0df784f16fe27775430e6e675355` |
 | Premier correctif | `bc8f46d637032ee7a7b24ec9d21fc895dffa5683` |
-| Commit technique | `ec1f2775a2a24877aafe2dafb59afe4fdd7ddff8` |
-| Commit documentaire | `a16cf944c94f42571912d562eb54486ef14b7cee` |
-| Arbre web technique | `858ff031bcce26708f58e61353b30d5ac14b71f0` |
-| Working tree final | propre hors `.tmp-sfia-review/` |
-| Push projet | non effectué |
+| Docs premier correctif | `eb0b11be2d1212c5a048c36f83048ca316bcdae4` |
+| Second correctif | `ec1f2775a2a24877aafe2dafb59afe4fdd7ddff8` |
+| HEAD documentaire | `a16cf944c94f42571912d562eb54486ef14b7cee` |
+| Arbre web HEAD | `858ff031bcce26708f58e61353b30d5ac14b71f0` |
+| Arbre web `ec1f2775a` | `858ff031bcce26708f58e61353b30d5ac14b71f0` |
+| Commits ahead | 4 |
+| Fichiers | 14 |
+| Working tree candidat | propre, hors `.tmp-sfia-review/` |
+| Branche projet distante | absente (`git ls-remote` vide) |
+| Tracking | `origin/main`, ahead 4, non poussée |
 
-Le candidat n'est pas assimilé à `main`.
+Les quatre commits, les 14 fichiers, l'arbre web recetté et l'absence de modification non autorisée du candidat sont confirmés. `.tmp-sfia-review/` n'a pas été publié.
 
-## 2. Sources lues
+Fichiers du candidat :
 
-Handoffs engineering lus intégralement :
-- diagnostic `1e7f8c3832b49c70a7aae40935f650f17a7f2e7b`, blob `d90b923216aca1b4e283fed7474842d0ad974d11`
-- premier correctif `451bcccb953939fdc0806a0c1295c53d998a4621`, blob `6542af8b33453d10e28f3158c3094c8ff372c0e0`
-- diagnostic transverse validé `5360213e6691468b0b743f799c3605c153dec736`, blob `d7ef049b6b458134bfc87fc53ab471af9cfef6cb`
+1. `projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/contrat-architecture-simplification-realisation.md`
+2. `projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/dossier-architecture-bilan-realisation.md`
+3. `projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md`
+4. `projects/sfia-studio-next/construction/delivery-history.md`
+5. `projects/sfia-studio-next/exploitation/manifestes/bilan-restitution-delivery-manifest-20270101.md`
+6. `projects/sfia-studio-next/exploitation/manifestes/bilan-restitution-transverse-delivery-manifest-20270101.md`
+7. `projects/sfia-studio-next/web/src/domains/conversation/d4-read-tools.ts`
+8. `projects/sfia-studio-next/web/src/domains/execution/cursor-handoff.ts`
+9. `projects/sfia-studio-next/web/src/domains/knowledge/derived-consultation.ts`
+10. `projects/sfia-studio-next/web/src/domains/proofs/realization-analysis.ts`
+11. `projects/sfia-studio-next/web/src/domains/proofs/realization-bilan.ts`
+12. `projects/sfia-studio-next/web/src/domains/proofs/studio-qualification.ts`
+13. `projects/sfia-studio-next/web/tests/integration/realization-bilan-restitution.pg.test.ts`
+14. `projects/sfia-studio-next/web/tests/unit/realization-bilan-restitution.test.ts`
 
-Méthode, SEF, roadmap, ENV-01, versioning, naming, décisions 06/12, 12/12, 16/12, 17/12, 30/12, doctrines 30/33/34/35/37, dossier bilan §§9.3, 9.4 et 10, contrat de simplification, registre d'anomalies, delivery-history, manifeste précédent.
+Diff stat : 14 files changed, 1620 insertions(+), 30 deletions(-).
 
-## 3. Architecture retenue
+## 3. Sources relues
 
-Un seul lot. Aucun nouveau moteur, store, cache persistant ou couche de compensation.
+- Guide de routage : `method/sfia-fast-track/core/sfia-cycle-routing-guide.md` blob `3315bbae4757ad42255d16cba47d9e32be2a7842`, version fichier v1.4 alignée SFIA v2.6
+- Template d'exécution : `prompts/templates/sfia-cycle-execution-template.md` blob `f4fdb488fdf81fa9bf874c1c24c1a22d0cb296c1`, v2.6
+- SEF : `projects/sfia-studio-next/governance/SEF.md` blob `ef85ba1eda6ce5eaddd75eca3ca299a10cd05ad4`
+- Roadmap : `projects/sfia-studio-next/governance/roadmap.md` blob `4d6c94bf802a6f8355a897df4548aa90731ab2b3`
+- ENV-01 : blob `5d5fa3e50b10060bf9161bac5d22e6650819c477`
+- Product versioning : blob `8bc93e0fafac0f981c446e978a37f5f93d183875`
+- Décisions Morris : `2026-12-12-restitutions-obligatoires-et-lecture-progressive.md`, `2026-12-30-ml5-r5-cloture-construction-avec-reserves.md`
+- Dossier d'architecture du bilan, registre des anomalies, delivery-history, manifestes des deux livraisons
+- Dernier Review Handoff engineering avant ce cycle : `9659e9557e2ec46a8a59347292473785a80a5313`
+- CKI 13 PR readiness, procédure d'intégration continue
 
-`sourceRefRestricted` résout désormais les références `CONSULTED` / `PARTIAL` déjà produites par les lecteurs existants :
-- `subject:` via appartenance Pilote, préparation du projet, projet éventuel, puis dépendances dérivées du sujet
-- `acquis:` et `open_point:` via le même périmètre et la provenance dérivée
-- `imported_source:` via Pilote, préparation, statut et empreinte
+## 4. ENV-01 — préservation
 
-Le lecteur `read_subject_knowledge` réutilise `filterAcquisForConsultation`, `withheldDerivedStatements` et `scrubRestrictedValue`. Consulter un sujet n'autorise pas tous ses contenus dérivés.
+Aucun redéploiement. Aucun changement de configuration. Aucune écriture DEV ou RECETTE.
 
-L'analyse de réalisation n'est plus exposée lorsque le bilan canonique est restreint. Conversation, bilan, continuité et Résultats & preuves restent alignés sur `readRealizationBilan` / `isCanonicalBilanRestricted`.
-
-Invariants conservés : premier correctif `bc8f46d63` ; pas de remplacement global de `contentAuthorized` ; `ACCESS_NOT_CURRENT` restrictif ; SDK sans droit Git ; pas d'exigence `project_git_links` ; aucune réécriture historique ; aucun changement de prompt Nora.
-
-## 4. Inventaire de provenance
-
-| Référence | Producteur | Couverture consommée | Résolution |
+| Lane | URL | Build observé | Login |
 | --- | --- | --- | --- |
-| `technical-contract:` / `contract:` | D8 | CONSULTED / PARTIAL | déjà résolu |
-| `sdk-report:` | D8 | CONSULTED / PARTIAL | déjà résolu |
-| `handoff-report:` | D8 | CONSULTED / PARTIAL | déjà résolu |
-| `realization:` / `bilan:` | lecteurs réalisation | CONSULTED / PARTIAL | déjà résolu, même tentative non restrictive |
-| `git-file/pdf/pr/commit/repo:` | Git | CONSULTED / PARTIAL | droit Git courant |
-| `document:` | D4 | CONSULTED / PARTIAL | déjà résolu |
-| `decision:` / `trajectory:` | lecteurs projet | CONSULTED / PARTIAL | déjà résolu |
-| `workspace-file:` | D8 | CONSULTED / PARTIAL | droit workspace |
-| `subject:` | `read_subject_knowledge` | CONSULTED / PARTIAL | **ajouté** |
-| `acquis:` | recherche D4, surtout DISCOVERED | CONSULTED si lu | **ajouté** |
-| `open_point:` | recherche D4, surtout DISCOVERED | CONSULTED si lu | **ajouté** |
-| `imported_source:` | `read_imported_source` | CONSULTED / PARTIAL | **ajouté** |
-| `https:` / URL web | recherche publique | CONSULTED | public, déjà non restrictif |
-| `search:` / `decision-index:` / `git-project:` | inventaires | DISCOVERED / DENIED | non consommés |
-| messages de conversation | `read_conversation_messages` | non journalisés | hors inventaire émis |
+| DEV | `:3100` | `ix0h8BlizIbcRJyYo16hG` | 200 |
+| RECETTE | `:3200` | `EscYVOIOKyq4YW5TKxVOg` | 200 |
 
-Les références DISCOVERED, DENIED ou non consultées ne sont pas des dépendances.
+Ces identités étaient inchangées après le gate. Rollback RECETTE conservé : worktree `sfia-wt-recette-bc8f46d63`, SHA `bc8f46d637032ee7a7b24ec9d21fc895dffa5683`, build `PcmWR9pdsbPeWlG9kkorO`. Sauvegarde transverse : `/Users/morris/Projects/sfia-recette-backups/recette-pre-bilan-restitution-transverse-20270101T165300Z.dump`.
 
-## 5. Fichiers créés
+## 5. Gate préalable — confidentialité D4
 
-`projects/sfia-studio-next/exploitation/manifestes/bilan-restitution-transverse-delivery-manifest-20270101.md`
+Base isolée : `sfia_next_e2e` sur `127.0.0.1:5433`. Vitest a réécrit l'URL opérateur vers `sfia_next_e2e`. `current_database()` observé : `sfia_next_e2e`. Aucune fixture n'a été écrite dans `sfia_next_dev` ni `sfia_next_recette_ml4`.
 
-```
-# Manifeste ENV-01 — correctif transverse de restitution — 2027-01-01
+Lecteurs et projections exercés :
 
-`delivery_id`: NEXT-BILAN-RESTITUTION-TRANSVERSE-20270101
+- `readSubjectKnowledge`
+- `searchProjectResources`
+- `getJournalProjection` / `listProjectKnowledge` / `searchJournalSubjects`
+- `listKnowledge`
+- `selectRelevantKnowledgeContext`
+- `readRealizationBilan` / `consultRealizationBilan`
+- `resolveStudioRestitutionAccess`
+- `derivedProvenanceRestricted`
 
-| Champ | DEV | RECETTE |
-| --- | --- | --- |
-| URL | http://127.0.0.1:3100 | http://127.0.0.1:3200 |
-| lane | DEV | RECETTE |
-| SHA runtime | `ec1f2775a2a24877aafe2dafb59afe4fdd7ddff8` | `ec1f2775a2a24877aafe2dafb59afe4fdd7ddff8` |
-| `web_tree` runtime | `858ff031bcce26708f58e61353b30d5ac14b71f0` | `858ff031bcce26708f58e61353b30d5ac14b71f0` |
-| `build_id` | `ix0h8BlizIbcRJyYo16hG` | `EscYVOIOKyq4YW5TKxVOg` |
-| Worktree | `/Users/morris/Projects/sfia-wt-next-bilan-restitution` | `/Users/morris/Projects/sfia-wt-recette-ec1f2775a` |
-| Base | `sfia_next_dev` :5433 | `sfia_next_recette_ml4` :5434 |
-| Schéma | 037 | 037 |
-| Version package | `0.0.0-dev` | `0.0.0-dev` |
-| product_version | NOT AVAILABLE | NOT AVAILABLE |
-| release | NO RELEASE | NO RELEASE |
+Le harnais temporaire a été retiré du worktree après exécution. Les observations brutes restent locales dans `.tmp-sfia-review/d4-confidentiality-gate.json` et ne sont pas publiées.
 
-Sauvegarde RECETTE : `/Users/morris/Projects/sfia-recette-backups/recette-pre-bilan-restitution-transverse-20270101T165300Z.dump`
-SHA-256 : `1031546d1f1735f9b89825f81774e25ef798013688707198b53d565f7b83f65d`
-Restore isolé : compteurs 42 / 36 / 1493 / 16 / 15 / 737 / 186.
+Résultat global : **FAIL**. 16 observations, 11 fuites.
 
-Rollback runtime RECETTE : worktree `sfia-wt-recette-bc8f46d63`, SHA `bc8f46d637032ee7a7b24ec9d21fc895dffa5683`, build `PcmWR9pdsbPeWlG9kkorO`. Start script et plist sauvegardés avant cutover (`20270101T165537Z`).
+### Invariant 1 — synthèse D4 autorisée consultable — PASS
 
-Après bascule : login RECETTE 200, compteurs et empreintes historiques inchangés, Review Handoff Intune toujours `INCOMPLETE`. Consultation UI authentifiée réservée à Morris.
+Fixture : réalisation locale encore consultable, acquis et synthèse autorisés.
 
-Aucun push de branche projet. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Réception Morris non prononcée.
-```
+- `readSubjectKnowledge` a rendu : `Synthèse autorisée. Le portail interne conserve les demandes ouvertes. Fin de synthèse.`
+- `getJournalProjection` a rendu le même texte.
 
-Le contenu Git du manifeste est celui du commit documentaire `a16cf944c`.
+### Invariant 2 — aucun fragment d'énoncé restreint, y compris paginé — FAIL
 
-Les tests de non-régression ont été ajoutés dans le fichier PG existant, sans nouveau sous-système.
+Fixture : énoncé `Énoncé restreint SECRET_D4_PAGINATION_TOKEN_QWERTYUIOPASDFGHJKLZXCVBNM_UNIQUE à ne jamais restituer.` recopié dans la synthèse. Provenance de l'acquis révoquée (`ACCESS_NOT_CURRENT`). Provenance de la synthèse : message local, donc le scrub dépend de la correspondance textuelle.
 
-## 6. Fichiers modifiés et diff utile
+Observé, lecture page complète (`summaryMaxChars=64000`) :
 
-Commit technique `ec1f2775a` :
+`Préambule autorisé de la synthèse. Contenu dérivé retiré : l'accès courant à la source ne permet plus de le restituer. Conclusion autorisée de la synthèse.`
+
+Cette lecture complète a masqué l'énoncé entier. Ce n'est pas le cas paginé.
+
+Observé, pagination avec `summaryMaxChars` coupant l'énoncé au milieu (`splitAt=85`) :
+
+- page 0 : `Préambule autorisé de la synthèse. Énoncé restreint SECRET_D4_PAGINATION_TOKEN_QWERTY`
+- page 85 : `UIOPASDFGHJKLZXCVBNM_UNIQUE à ne jamais restituer. Conclusion autorisée de la synthès`
+- page 170 : `e.`
+- concaténation : l'énoncé restreint est reconstructible en entier.
+
+Cause observée dans le candidat : `readSubjectKnowledge` pagine d'abord (`pageTextRead`), puis applique `scrubRestrictedValue(summarySlice, hidden)`. `redactRestrictedText` n'agit que si la page contient l'énoncé intégral (`out.includes(statement)`). `withheldDerivedStatements` ne collecte que les statements d'acquis.
+
+Observé, Journal : `getJournalProjection` a rendu la synthèse non filtrée, énoncé restreint inclus.
+
+Le test candidat CA-08 ne pagine pas et ne lit pas le Journal. Il vérifie seulement que `JSON.stringify(readSubjectKnowledge)` ne contient pas l'énoncé d'acquis sur une lecture complète.
+
+### Invariant 3 — synthèse dont la provenance propre est révoquée, sans acquis identique — FAIL
+
+Fixture : synthèse `La synthèse reformule le constat: PARAPHRASE_D4_SUMMARY_WITHOUT_IDENTICAL_ACQUIS_ZXCVBNMASDF_UNIQUE.` Provenance de la synthèse = réalisation révoquée. Acquis distinct : `Énoncé acquis distinct, non recopié dans la synthèse.`
+
+Observé :
+
+- `readSubjectKnowledge` a rendu la paraphrase complète. Les acquis visibles étaient `[]`.
+- `getJournalProjection` a rendu la même paraphrase.
+- `selectRelevantKnowledgeContext` a rendu : `SUJET[...] ... | SYNTHESE: La synthèse reformule le constat: PARAPHRASE_D4_SUMMARY_WITHOUT_IDENTICAL_ACQUIS_ZXCVBNMASDF_UNIQUE.`
+
+Cause observée : `readSubjectKnowledge` charge `summary.provenanceJson` mais ne l'utilise que pour `sourceMessageIds`. Il ne consulte pas `derivedProvenanceRestricted` sur la synthèse. Le masquage textuel ne s'applique pas, faute d'acquis identique. `d4SubjectRestricted` contrôle bien la provenance de la synthèse pour restreindre un bilan, mais ce contrôle n'est pas appliqué par les lecteurs D4.
+
+### Invariant 4 — points ouverts et contenus dérivés protégés — FAIL
+
+Fixture : acquis restreint `ACQUIS_D4_RESTRICTED_STATEMENT_POIUYTREWQ_UNIQUE` et point ouvert restreint `OPENPOINT_D4_RESTRICTED_STATEMENT_HJKLQWERTY_UNIQUE`, tous deux dérivés d'une réalisation révoquée. Synthèse contenant les deux énoncés, provenance de synthèse révoquée.
+
+Observé `readSubjectKnowledge` :
+
+- acquis visibles : `[]`
+- points ouverts visibles : `[]` (le filtre de liste fonctionne)
+- synthèse rendue : `Synthèse dérivée. Contenu dérivé retiré : l'accès courant à la source ne permet plus de le restituer.. Point: OPENPOINT_D4_RESTRICTED_STATEMENT_HJKLQWERTY_UNIQUE.`
+
+L'énoncé d'acquis a été masqué parce qu'il figurait dans `withheldDerivedStatements`. L'énoncé du point ouvert est resté dans la synthèse, parce que cette fonction ne lit que `knowledgeAcquis`.
+
+Observé, autres projections, toutes avec l'énoncé du point ouvert en clair :
+
+- `searchProjectResources` type `open_point` : preview `OPENPOINT_D4_RESTRICTED_STATEMENT_HJKLQWERTY_UNIQUE`
+- `listKnowledge` : openPoints contient cet énoncé ; acquis filtrés
+- `listProjectKnowledge` : openPoints et synthèse non filtrés ; la synthèse contient aussi l'énoncé d'acquis restreint
+- `searchJournalSubjects` `openPointsOnly` : snippet identique
+
+`listProjectKnowledge` filtre les acquis via `filterAcquisForConsultation`, pas les points ouverts ni les synthèses. `searchProjectResources` filtre les acquis, pas les points ouverts.
+
+### Invariant 5 — réalisation principale accessible, source complémentaire révoquée, pas de contournement D4 — FAIL partiel
+
+Fixture : tentative principale locale `SDK_ONLY`, encore consultable. Tentative complémentaire Git ensuite révoquée (`ACCESS_NOT_CURRENT`). Sujet D4 dérivé de la complémentaire, énoncé `COMPLEMENT_D4_REVOKED_SOURCE_MNBVCXZLKJHGFDSA_UNIQUE`. Bilan de la principale ayant consulté `subject:`.
+
+Observé après révocation :
+
+- accès principal : `reason=SDK_ONLY`, `sdkAuthorized=true`
+- accès complémentaire : `reason=ACCESS_NOT_CURRENT`
+- `readRealizationBilan` : `restricted=true`
+- `consultRealizationBilan` : `restricted=true`
+- `readSubjectKnowledge` : acquis masqués ; synthèse scrubée de l'énoncé d'acquis identique
+
+Le contournement par le bilan canonique est fermé. Le patrimoine D4 n'est pas fermé : `getJournalProjection` a rendu `Complément dérivé: COMPLEMENT_D4_REVOKED_SOURCE_MNBVCXZLKJHGFDSA_UNIQUE.`
+
+### Invariant 6 — isolation Pilotes et projets — PASS
+
+- Le propriétaire lit son sujet D4.
+- Un autre Pilote obtient `NOT_FOUND` / `SUBJECT_NOT_IN_PREPARATION` sur `readSubjectKnowledge`.
+- Le Journal d'un autre Pilote sur le projet étranger lève `Projet introuvable`.
+- `readRealizationBilan` d'un autre Pilote : `found=false`.
+- Accès tentative sur un autre projet : `sdkAuthorized=false`, `contentAuthorized=false`.
+
+## 6. Chaîne d'intégration
+
+Non exécutée, conformément au STOP :
+
+- PR Readiness d'intégration : non prononcée
+- `npm run ci:qualify` de ce cycle : non exécuté, le gate bloquant a échoué avant
+- publication de `fix/next-realization-bilan-restitution` : non faite
+- PR vers `main` : non créée
+- CI pré-merge / merge / CI post-merge : non applicables
+
+## 7. Diff utile complet — sources produit
+
+### `d4-read-tools.ts`
 
 ```diff
-diff --git a/projects/sfia-studio-next/web/src/domains/knowledge/derived-consultation.ts
-+export async function derivedProvenanceRestricted(...)
+@@ -18,7 +18,11 @@
+-import { filterAcquisForConsultation } from "@/domains/knowledge/derived-consultation";
++import {
++  filterAcquisForConsultation,
++  withheldDerivedStatements,
++  scrubRestrictedValue,
++} from "@/domains/knowledge/derived-consultation";
+@@ -1364,6 +1368,9 @@
++  const visibleAcquis = await filterAcquisForConsultation(scope.pilotId, acquisRows);
++  const visibleOpen = await filterAcquisForConsultation(scope.pilotId, openRows);
++  const hidden = await withheldDerivedStatements(scope.pilotId, scope.preparationId);
+@@ -1372,6 +1379,7 @@
++      provenanceJson: knowledgeAcquis.provenanceJson,
+@@ -1381,10 +1389,16 @@
++  const visibleSubjectAcquis = await filterAcquisForConsultation(scope.pilotId, subjectAcquis);
++  const visibleAcquisIds = new Set(visibleSubjectAcquis.map((row) => row.id));
+-    await loadKnowledgeRelationStates(scope.pilotId, [scope.preparationId], subjectAcquis)
+-  ).filter((state) => state.subjectId === subject.id);
++    await loadKnowledgeRelationStates(scope.pilotId, [scope.preparationId], visibleSubjectAcquis)
++  ).filter((state) =>
++    state.subjectId === subject.id &&
++    visibleAcquisIds.has(state.leftAcquisId) &&
++    visibleAcquisIds.has(state.rightAcquisId),
++  );
+@@ -1408,14 +1422,14 @@
+-          markdown: summarySlice,
++          markdown: scrubRestrictedValue(summarySlice, hidden),
+-    acquis: acquisRows.map((row) => ({
++    acquis: visibleAcquis.map((row) => ({
+-    openPoints: openRows.map((row) => ({
++    openPoints: visibleOpen.map((row) => ({
+```
+
+La pagination (`summarySlice = summaryPage.excerpt`) précède toujours ce scrub. Le gate a exercé exactement cet ordre.
+
+### `derived-consultation.ts`
+
+```diff
+-import { resolveStudioRestitutionAccess } from "@/domains/proofs/studio-qualification";
++import {
++  derivedRestitutionConsultable,
++  resolveStudioRestitutionAccess,
++} from "@/domains/proofs/studio-qualification";
+@@
+-  return access.contentAuthorized;
++  return derivedRestitutionConsultable(access);
++}
++
++export async function derivedProvenanceRestricted(
++  pilotId: string,
++  provenanceJson: string,
++): Promise<boolean> {
 +  const attemptId = realizationAttemptId(provenanceJson);
 +  if (!attemptId) return false;
 +  return !(await attemptStillConsultable(pilotId, attemptId));
-
-diff --git a/projects/sfia-studio-next/web/src/domains/proofs/realization-bilan.ts
-+ subject: / acquis: / open_point: / imported_source: résolus avant le fail-closed final
-+ d4SubjectRestricted vérifie Pilote, préparation, projet, puis acquis, points ouverts et synthèse
-
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/d4-read-tools.ts
-+ readSubjectKnowledge filtre acquis, points ouverts et relations dérivés
-+ la synthèse est masquée par scrubRestrictedValue
-
-diff --git a/projects/sfia-studio-next/web/src/domains/proofs/realization-analysis.ts
-+ analysisVisible exige aussi que le bilan canonique ne soit pas restreint
+ }
 ```
 
-Documentation : dossier bilan §11, contrat §24, registre, delivery-history.
+`withheldDerivedStatements` et `redactRestrictedText` ne font pas partie du diff de ce candidat ; ils préexistaient. Le candidat les a branchés dans `readSubjectKnowledge`.
 
-Correspondance Git : le contenu présenté correspond aux commits locaux `ec1f2775a` et `a16cf944c`. Publication distante du code projet non autorisée.
+### `realization-bilan.ts`
 
-## 7. Preuves avant / après
+Le premier correctif cesse de restreindre globalement un bilan consulté lorsque Git est absent ou d'origine indéterminée, si `derivedRestitutionConsultable(access)` est vrai et si `consulted` est enregistré. Les bilans historiques sans `consulted` restent restreints lorsque le contenu Git n'est pas autorisé.
 
-Avant correction, CA-03 isolé : `expected false to be true` sur `bilan.found && !bilan.restricted`. Un bilan ayant consulté un sujet D4 autorisé était restreint.
+Le second correctif ajoute la résolution propriétaire de `subject:`, `acquis:`, `open_point:` et `imported_source:`. `d4SubjectRestricted` vérifie le propriétaire, la préparation, le projet, les acquis CURRENT, les points OPEN et la dernière synthèse. Une référence D4 inconnue ou étrangère reste restreinte.
 
-Après correction, la même suite PG : 17/17, dont S1–S9 et CA-03, CA-04, CA-07, CA-08, CA-09, CA-10, CA-11, CA-12.
+### `studio-qualification.ts` et `cursor-handoff.ts`
 
-CA-01, CA-02, CA-05 et CA-06 restent couverts par S1–S6 du premier correctif, rejoués verts.
+Une copie `RUNTIME_COLLECTED` identique au rapport SDK n'est plus qualifiée comme Review Handoff Git. `derivedRestitutionConsultable` autorise la restitution dérivée pour `SDK_ONLY`, `ORIGIN_UNDETERMINED` et `MISSING` lorsque le SDK reste autorisé, et refuse `ACCESS_NOT_CURRENT`.
 
-## 8. Matrice CA-01 à CA-12
+### `realization-analysis.ts`
 
-| ID | Résultat | Preuve |
-| --- | --- | --- |
-| CA-01 | PASS déterministe | S1/S2 |
-| CA-02 | PASS déterministe | S3 |
-| CA-03 | PASS après correction | CA-03 PG |
-| CA-04 | PASS | CA-04 PG acquis + imported_source + contrat |
-| CA-05 | PASS | S4 |
-| CA-06 | PASS | S5/S6, révocation uniquement en base e2e |
-| CA-07 | PASS | sujet d'un autre dossier et `subject:subj_forged` |
-| CA-08 | PASS | sujet dérivé restreint après révocation ; lecteur D4 ne restitue pas l'énoncé |
-| CA-09 | PASS | handoff `INCOMPLETE` consulté, bilan lisible |
-| CA-10 | PASS | conversation, bilan, continuité `bilanAvailable` |
-| CA-11 | PASS | droit restauré, markdown historique inchangé |
-| CA-12 | PASS | 12 lectures bornées sous 8 s |
+```diff
+-  const analysisVisible = access.contentAuthorized || (access.sdkAuthorized && !gitRevoked);
++  const bilanRestricted = await isCanonicalBilanRestricted({...});
++  const analysisVisible =
++    !bilanRestricted && (access.contentAuthorized || (access.sdkAuthorized && !gitRevoked));
+```
 
-## 9. Contrôles canoniques
+### Tests du candidat
 
-- `npm run ci:qualify` : SUCCESS, 77/77 Vitest CI, 17/17 navigateur CI, build CI, `operator_build_preserved=8z-CukCzJBZ7HV9e9U4aM` pendant la CI
-- TypeScript `src/` : aucune erreur nouvelle. 164 diagnostics historiques dans les tests
-- lint : warnings historiques, aucun échec
-- tests ciblés restitution : 17 PG + 4 unitaires PASS
-- `realization-bilan.pg.test.ts` et `realization-continuity-corrective.pg.test.ts` : 7 échecs identiques sur le code d'avant correction ; non imputés à ce lot
-- build production DEV et RECETTE : PASS
-- navigateur DEV smoke : 2/2
-- navigateur DEV : `/login` redirige vers `/portfolio` en session de test DEV
-- navigateur RECETTE : `/login` affiche l'accès GitHub ; consultation authentifiée réservée à Morris
+- `tests/unit/realization-bilan-restitution.test.ts` : 104 lignes, qualification copie SDK / handoff Git et `derivedRestitutionConsultable`.
+- `tests/integration/realization-bilan-restitution.pg.test.ts` : 1045 lignes, S1–S9 et CA-03, CA-04, CA-07 à CA-12.
 
-## 10. Sécurité
+CA-08 vérifie qu'un sujet consulté dont un acquis dérivé est révoqué restreint le bilan, et que `readSubjectKnowledge` ne contient pas l'énoncé d'acquis. Il n'exerce ni pagination, ni provenance propre de synthèse sans acquis identique, ni points ouverts hors liste `readSubjectKnowledge`, ni Journal.
 
-- fail-closed conservé pour référence forgée, inconnue ou hors dossier
-- isolation Pilote / préparation / projet
-- sujet D4 ne contourne pas une révocation de source dérivée
-- aucune révocation réelle sur le compte Morris
-- aucune usurpation de session RECETTE
-- SDK toujours distinct du droit Git
+## 8. Validations de ce cycle
 
-## 11. Performance
+| Contrôle | Résultat |
+| --- | --- |
+| Git Truth Check | PASS |
+| Runtime DEV/RECETTE inchangé | PASS |
+| Gate D4 isolé | FAIL |
+| Qualification canonique `ci:qualify` | NOT RUN — STOP avant intégration |
+| Push branche projet | NOT DONE |
+| PR / CI / merge | NOT DONE |
 
-CA-12 : 12 lectures successives du même bilan avec sujet D4, sous 8 s. Résolution sujet mise en cache dans la frontière de requête existante. Pas de cache persistant.
+Les qualifications locales des cycles de livraison précédents ne sont pas rejouées ici comme preuve d'intégration. Elles ne ferment pas le gate de confidentialité.
 
-## 12. Identités DEV et RECETTE
+## 9. Fichiers créés ou modifiés dans ce cycle
 
-| Lane | Port | SHA servi | Build | Base |
-| --- | --- | --- | --- | --- |
-| DEV | 3100 | `ec1f2775a2a24877aafe2dafb59afe4fdd7ddff8` | `ix0h8BlizIbcRJyYo16hG` | `sfia_next_dev` :5433 |
-| RECETTE | 3200 | `ec1f2775a2a24877aafe2dafb59afe4fdd7ddff8` | `EscYVOIOKyq4YW5TKxVOg` | `sfia_next_recette_ml4` :5434, schéma 037 |
+Aucun fichier du candidat n'a été modifié. Aucun commit projet. `.tmp-sfia-review/chatgpt-review.md` a été réinitialisé puis complété. Le harnais temporaire de gate a été exécuté puis retiré du worktree produit.
 
-Sauvegarde `/Users/morris/Projects/sfia-recette-backups/recette-pre-bilan-restitution-transverse-20270101T165300Z.dump`, SHA-256 `1031546d1f1735f9b89825f81774e25ef798013688707198b53d565f7b83f65d`. Restore isolé : 42 / 36 / 1493 / 16 / 15 / 737 / 186.
+## 10. Risques, réserves, décisions
 
-Après bascule : mêmes compteurs ; empreinte bilan Intune `b6601756…` ; empreinte bilan Portail `0aad120e…` ; handoff Intune toujours `INCOMPLETE`.
+Risque bloquant observé : après révocation d'une source de réalisation, des fragments ou paraphrases dérivés restent lisibles par pagination de synthèse, par provenance propre de synthèse, par points ouverts, et par le Journal / contexte cognitif.
 
-Rollback : worktree `sfia-wt-recette-bc8f46d63`, SHA `bc8f46d63`, build `PcmWR9pdsbPeWlG9kkorO`.
+Le rétablissement des restitutions Portail et Intune, observé par Morris, n'est pas remis en cause par ce gate. Il ne suffit pas à autoriser l'intégration.
 
-## 13. Recette Morris
+Décision Morris requise : oui. Un nouveau mandat serait nécessaire pour corriger les fuites D4. Ce cycle n'autorise aucune correction.
 
-1. Portail `proj_5a4a16c7-acf2-48ea-8d66-681e4ddd584c` : bilan et réponses toujours consultables.
-2. Intune `proj_8cac2d24-fe04-402e-90c7-67f5dd7f9087` : conversation, bilan complémenté et Résultats & preuves consultables.
-3. Review Handoff Intune toujours `INCOMPLETE`.
-4. Aucune nouvelle réalisation.
+Réserves hors périmètre, inchangées :
 
-## 14. Réserves
+- Review Handoff métier Intune INCOMPLETE
+- Libellé de réalisation terminée avec retour partiel
+- Réserves fonctionnelles du classeur Excel
+- Finalisation administrative du projet démonstratif
+- Qualification REAL complète à deux comptes
 
-- Consultation authentifiée RECETTE non exercée par Cursor.
-- Lecture produit runtime des deux réalisations historiques non rejouée via le jeton Studio, pour éviter une synchronisation GitHub mutante.
-- 7 échecs PG historiques hors diff, reproduits avant correction.
-- Hors périmètre inchangé : format du handoff produit, libellé « retour partiel », Excel, contrats DRAFT.
-- Publication distante du code projet soumise à GO Morris distinct.
+## 11. État Git final
 
-## Instruction ChatGPT obligatoire
+- Branche projet : `fix/next-realization-bilan-restitution`
+- HEAD : `a16cf944c94f42571912d562eb54486ef14b7cee`
+- Base main : `c3f8895804ab0df784f16fe27775430e6e675355`
+- Arbre web : `858ff031bcce26708f58e61353b30d5ac14b71f0`
+- Branche projet distante : non publiée
+- PR : aucune
+- main distant : inchangé `c3f8895804ab0df784f16fe27775430e6e675355`
 
-> **Instruction ChatGPT obligatoire :**
->
-> Avant de répondre à Morris sur ce rapport, ChatGPT doit consulter le fichier Git suivant :
->
-> branche : `sfia/review-handoff`
-> fichier : `sfia-review-handoff/latest-chatgpt-review.md`
->
-> ChatGPT doit vérifier sa cohérence avec le rapport Cursor, notamment :
-> - le cycle et le profil ;
-> - la branche projet ;
-> - le HEAD initial et final ;
-> - la base main ;
-> - les sources consultées ;
-> - les fichiers créés ou modifiés ;
-> - le contenu complet des fichiers créés ;
-> - les sections complètes modifiées ou le diff utile ;
-> - l'identité du contenu avant et après synchronisation, si applicable ;
-> - les validations réalisées ;
-> - la mergeabilité ou le statut Git attendu ;
-> - les risques, réserves et écarts ;
-> - les décisions Morris ;
-> - le verdict du review pack ;
-> - le commit et la vérification distante du handoff.
->
-> **Après cette vérification**, ChatGPT doit produire une **synthèse globale du cycle** à destination de Morris.
->
-> La prochaine action appartient à Morris après revue du candidat par ChatGPT.
+R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
