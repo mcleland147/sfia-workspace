@@ -1,0 +1,13 @@
+{
+  "wave_index": 0,
+  "shares": [
+    "Commun"
+  ],
+  "comparison": {
+    "missing_on_target": [],
+    "extra_on_target": [],
+    "mismatches": [],
+    "ok": true
+  },
+  "action_count": 12
+}

@@ -1,5 +1,11 @@
 # Preuves extraites (commitées)
 
+## Campagne QA 2026-01-01
+
+Extraits post-correction : répertoire `qa-20260101/` (run `qualif-qa-20260101`). Rapport complet : `../qa/CAMPAGNE-QA-20260101.md`.
+
+# Preuves qualification initiale (livraison)
+
 Contenu issu d’exécutions locales **isolées** ; le workspace complet (`workspace-demo/`) reste hors Git.
 
 | Run | Contenu |

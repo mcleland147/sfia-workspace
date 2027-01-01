@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from .config import WAVES, DemoConfig
+from .fixtures import empty_dirs_for_catalog
 from .inventory import InventoryResult, compare_inventories, scan_tree
 
 
@@ -56,6 +57,22 @@ def _copy_file(src: Path, dst: Path, log: ActionLog, phase: str, overwrite: bool
     log.record(phase, "copy", f"{src} -> {dst}")
 
 
+def _replicate_empty_dirs(cfg: DemoConfig, share: str, log: ActionLog, phase: str) -> None:
+    for dir_share, rel in empty_dirs_for_catalog():
+        if dir_share != share:
+            continue
+        src_dir = cfg.share_source(share) / rel
+        tgt_dir = cfg.share_target(share) / rel
+        if not src_dir.is_dir():
+            continue
+        tgt_dir.mkdir(parents=True, exist_ok=True)
+        marker = src_dir / ".demo_empty_dir"
+        if marker.is_file():
+            dest_marker = tgt_dir / ".demo_empty_dir"
+            dest_marker.write_text(marker.read_text(encoding="utf-8"), encoding="utf-8")
+        log.record(phase, "empty_dir", str(tgt_dir))
+
+
 def precopy_share(cfg: DemoConfig, share: str, log: ActionLog) -> None:
     src_root = cfg.share_source(share)
     tgt_root = cfg.share_target(share)
@@ -69,6 +86,7 @@ def precopy_share(cfg: DemoConfig, share: str, log: ActionLog) -> None:
         rel = path.relative_to(src_root)
         dst = tgt_root / rel
         _copy_file(path, dst, log, "precopy", overwrite=False)
+    _replicate_empty_dirs(cfg, share, log, "precopy")
 
 
 def sync_share_wave(
@@ -100,6 +118,12 @@ def sync_share_wave(
     after = scan_tree(cfg.target_root, share_filter=shares)
     src_subset = scan_tree(cfg.source_root, share_filter=shares)
     comparison = compare_inventories(src_subset, after)
+    if not comparison["ok"]:
+        raise RuntimeError(
+            "Contrôle d'intégrité bloquant en échec après "
+            f"{phase}: extra={comparison['extra_on_target']}, "
+            f"missing={comparison['missing_on_target']}, mismatches={comparison['mismatches']}"
+        )
     return CopySyncResult(
         ok=bool(comparison["ok"]),
         phase=phase,

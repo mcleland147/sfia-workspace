@@ -25,6 +25,7 @@ from demo_migration.rollback import (
     rollback_before_business_writes,
     simulate_post_bascule_business_write,
 )
+from demo_migration.inventory import compare_inventories, scan_tree
 
 
 class DemoMigrationTests(unittest.TestCase):
@@ -87,6 +88,40 @@ class DemoMigrationTests(unittest.TestCase):
         bad.write_text('"not an object"', encoding="utf-8")
         with self.assertRaises(ValueError):
             DemoConfig.load_file(PROJECT, bad)
+
+    def test_integrity_extra_files_fail(self) -> None:
+        run_id = "extra"
+        generate_fixtures(self.cfg, run_id)
+        run_precopy_all(self.cfg, run_id)
+        extra = self.cfg.share_target("Commun") / "Information/fichier_supplementaire.txt"
+        extra.write_text("extra\n", encoding="utf-8")
+        cmp = compare_inventories(scan_tree(self.cfg.source_root), scan_tree(self.cfg.target_root))
+        self.assertIn("Commun/Information/fichier_supplementaire.txt", cmp["extra_on_target"])
+        self.assertFalse(cmp["ok"])
+        with self.assertRaises(RuntimeError):
+            run_wave_sync(self.cfg, 0, run_id)
+
+    def test_precopy_preserves_empty_dirs_on_target(self) -> None:
+        run_id = "emptydirs"
+        generate_fixtures(self.cfg, run_id)
+        run_precopy_all(self.cfg, run_id)
+        for rel in ("Dossier vide", "Espace Nom/sous-dossier vide"):
+            tgt = self.cfg.share_target("Commun") / rel
+            self.assertTrue(tgt.is_dir(), rel)
+            self.assertTrue((tgt / ".demo_empty_dir").is_file(), rel)
+
+    def test_rollback_detects_business_write_before_abort(self) -> None:
+        from demo_migration.app_config import init_app_config
+
+        run_id = "biz"
+        generate_fixtures(self.cfg, run_id)
+        init_app_config(self.cfg)
+        simulate_post_bascule_business_write(self.cfg, run_id)
+        r = rollback_after_business_writes(self.cfg, run_id)
+        self.assertTrue(r.stopped)
+        self.assertTrue(r.preserved)
+        proof = json.loads(r.proof_path.read_text(encoding="utf-8"))
+        self.assertTrue(proof["business_file_preserved"])
 
     def test_rollback_scenarios(self) -> None:
         from demo_migration.app_config import init_app_config, switch_to_target

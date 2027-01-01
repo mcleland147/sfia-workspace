@@ -1,0 +1,39 @@
+{
+  "campaign": "qualif-qa-20260101",
+  "phase": "avant_correction",
+  "reference_commit": "45bbf120a58bd19d2a29631d499c06ad2314d845",
+  "observations": {
+    "P1_extra_files_integrity": {
+      "extra_on_target_populated": true,
+      "ok_flag": true,
+      "wave0_ok": true,
+      "classification": "defaut_implementation_confirme",
+      "rationale": "Fichiers supplémentaires détectés dans extra_on_target mais ok restait vrai et la vague continuait."
+    },
+    "P2_blocking_stop": {
+      "cli_continues_on_precopy_not_ok": true,
+      "classification": "defaut_implementation_confirme",
+      "rationale": "run-demo ne sortait pas lorsque precopy.ok ou wr.ok était faux sans exception."
+    },
+    "P3_business_write_detection": {
+      "stopped": true,
+      "preserved": true,
+      "classification": "conforme",
+      "rationale": "rollback_after_business_writes refuse l'automatique et documente la présence du fichier métier."
+    },
+    "P4_empty_dirs": {
+      "target_empty_dir_exists": false,
+      "classification": "defaut_implementation_confirme",
+      "rationale": "Dossiers vides créés en source mais non répliqués sur la cible après précopie."
+    },
+    "P5_determinism": {
+      "hashes_equal": true,
+      "manifest_bytes_equal": true,
+      "classification": "conforme"
+    },
+    "P6_v1_coverage": {
+      "classification": "tracabilite_partielle",
+      "rationale": "Conception fonctionnelle V1 (doc_36bda1ae / drev_1d26f7ba) non intégralement accessible ; critères opérationnels C1–C9 du rapport de synthèse utilisés comme proxy documenté."
+    }
+  }
+}

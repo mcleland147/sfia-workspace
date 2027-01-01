@@ -1,0 +1,45 @@
+{
+  "campaign": "qualif-qa-20260101",
+  "host": "darwin",
+  "points": {
+    "P1_extra_files_integrity": {
+      "detected": true,
+      "ok_flag_false": true,
+      "sync_raises": true,
+      "status": "conforme"
+    },
+    "P2_blocking_stop": {
+      "precopy_returns_ok_after_extra_injected_post_precopy": true,
+      "comparison_not_ok": true,
+      "cli_aborts_on_precopy_not_ok": true,
+      "wave_sync_raises_on_extra": true,
+      "status": "conforme_apres_correction",
+      "proof": "tests/test_integrity_extra_files_fail + demo_migration/cli.py return 2"
+    },
+    "P3_business_write_detection": {
+      "stopped": true,
+      "preserved": true,
+      "automatic_rollback_refuse": true,
+      "status": "conforme"
+    },
+    "P4_empty_dirs": {
+      "dirs": [
+        "Commun/Dossier vide",
+        "Commun/Espace Nom/sous-dossier vide"
+      ],
+      "target_present": [
+        true,
+        true
+      ],
+      "status": "conforme_apres_correction"
+    },
+    "P5_determinism": {
+      "equal": true,
+      "status": "conforme"
+    },
+    "P6_v1_coverage": {
+      "status": "voir qa/matrice-couverture-v1.json",
+      "v1_document_access": "PARTIELLE — révision drev_1d26f7ba non intégralement lisible dans le workspace"
+    }
+  }
+}

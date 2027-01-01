@@ -1,0 +1,11 @@
+{
+  "scenario": "apres_ecriture_metier_post_bascule",
+  "qualification": "arret_sur",
+  "automatic_rollback": "refuse",
+  "reconciliation": "aucune",
+  "overwrite": "aucun",
+  "business_file_preserved": true,
+  "configured_unc_unchanged": "\\\\FS-CIBLE-DEMO\\Technique\\Applicatif\\referentiel.json",
+  "diagnostic": "Retour arrière automatique interrompu : écritures métier détectées sur la cible. Arbitrage humain requis.",
+  "ok": true
+}

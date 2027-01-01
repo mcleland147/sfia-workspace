@@ -1,0 +1,123 @@
+{
+  "campaign_id": "qualif-qa-20260101",
+  "v1_source": {
+    "document_id": "doc_36bda1ae-4b1d-4d5c-a7e1-cce71f514a35",
+    "revision_id": "drev_1d26f7ba-2125-44b7-ac79-f8ef630c1aef",
+    "access": "PARTIELLE",
+    "note": "Critères opérationnels C1–C9 alignés sur demo_migration/report.py et README du livrable."
+  },
+  "criteria": [
+    {
+      "id": "C1_livrables_sous_projet",
+      "v1_mapping": "Livrables sous périmètre projet autorisé",
+      "scenario": "Arborescence projects/demo-file-share-migration/",
+      "proof": "Inspection dépôt + précontrôle layout",
+      "status": "satisfait",
+      "reserve": null
+    },
+    {
+      "id": "C2_data_immutable",
+      "v1_mapping": "Cinq référentiels data/ inchangés",
+      "scenario": "git hash-object sur data/* vs blobs attendus (pré/post campagne)",
+      "proof": "qa/evidence/data-integrity.txt",
+      "status": "satisfait",
+      "reserve": null
+    },
+    {
+      "id": "C3_generation_44_deterministe",
+      "v1_mapping": "Jeu de 44 fichiers fictifs déterministes",
+      "scenario": "test_generate_deterministic_hashes + génération run qualif-qa-20260101",
+      "proof": "tests/test_demo_migration.py; evidence/qa-20260101/synthesis_qualif-qa-20260101.json",
+      "status": "satisfait",
+      "reserve": null
+    },
+    {
+      "id": "C4_confinement_chemins",
+      "v1_mapping": "Rejet UNC et chemins hors racines",
+      "scenario": "test_path_confinement_negative, test_precheck_rejects_unc, precheck CLI",
+      "proof": "tests/test_run_output.txt",
+      "status": "satisfait",
+      "reserve": null
+    },
+    {
+      "id": "C5_sync_isolee",
+      "v1_mapping": "Copie/sync sans altérer les sources",
+      "scenario": "test_sync_preserves_source + démo trois vagues",
+      "proof": "evidence/qa-20260101/sync_wave0_qualif-qa-20260101.json",
+      "status": "satisfait",
+      "reserve": null
+    },
+    {
+      "id": "C6_tests_pos_neg",
+      "v1_mapping": "Tests positifs et négatifs exécutés",
+      "scenario": "./tests/run_tests.sh — 11 tests (8 initiaux + 3 non-régression)",
+      "proof": "qa/evidence/test_run_output_initial_20260101.txt; tests/test_run_output.txt",
+      "status": "satisfait",
+      "reserve": null
+    },
+    {
+      "id": "C7_droits_modeles",
+      "v1_mapping": "Comparaison à la matrice CSV (modèle)",
+      "scenario": "evaluate_rights dans run-demo",
+      "proof": "workspace-demo local (non commité) ; mention synthesis sections.rights_ok",
+      "status": "satisfait_modele",
+      "reserve": "ACL natives non exécutées"
+    },
+    {
+      "id": "C8_rollback_deux_scenarios",
+      "v1_mapping": "Retour arrière avant / après écriture métier",
+      "scenario": "run-demo + test_rollback_scenarios",
+      "proof": "evidence/qa-20260101/rollback_after_business_qualif-qa-20260101.json",
+      "status": "satisfait",
+      "reserve": null
+    },
+    {
+      "id": "C9_non_extrapolation_555k",
+      "v1_mapping": "Pas de généralisation au volume théorique",
+      "scenario": "Rapport de synthèse limites explicites",
+      "proof": "qa/reserves-residuelles.md",
+      "status": "satisfait",
+      "reserve": "Volume théorique non mesuré"
+    },
+    {
+      "id": "MANDAT_P1_extra_integrity",
+      "v1_mapping": "Point qualification mandat — fichiers supplémentaires",
+      "scenario": "Injection extra sur cible puis sync vague 0",
+      "proof": "qa/six-points-qualification-initial.json; qa/six-points-qualification-post.json",
+      "status": "satisfait_apres_correction",
+      "reserve": "Oracle V1 complet non relu"
+    },
+    {
+      "id": "MANDAT_P2_blocking_stop",
+      "v1_mapping": "Point qualification mandat — arrêt sur contrôle bloquant",
+      "scenario": "CLI run-demo + sync raise",
+      "proof": "qa/corrections.md; demo_migration/cli.py",
+      "status": "satisfait_apres_correction",
+      "reserve": null
+    },
+    {
+      "id": "MANDAT_P3_business_write",
+      "v1_mapping": "Point qualification mandat — détection écritures métier",
+      "scenario": "simulate_post_bascule_business_write + rollback_after",
+      "proof": "test_rollback_detects_business_write_before_abort",
+      "status": "satisfait",
+      "reserve": null
+    },
+    {
+      "id": "MANDAT_P4_empty_dirs",
+      "v1_mapping": "Point qualification mandat — dossiers vides",
+      "scenario": "test_precopy_preserves_empty_dirs_on_target",
+      "proof": "tests/test_run_output.txt",
+      "status": "satisfait_apres_correction",
+      "reserve": null
+    },
+    {
+      "id": "MANDAT_P5_determinism",
+      "v1_mapping": "Point qualification mandat — déterminisme",
+      "scenario": "Double génération run_id identique",
+      "proof": "qa/six-points-qualification-post.json",
+      "status": "satisfait",
+      "reserve": null
+    }
+  ]
+}

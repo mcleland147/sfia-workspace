@@ -58,12 +58,20 @@ def cmd_run_demo(args: argparse.Namespace) -> int:
     init_app_config(cfg)
 
     precopy = run_precopy_all(cfg, run_id)
+    if not precopy.ok:
+        print("Précopie : contrôle d'intégrité bloquant en échec.", file=sys.stderr)
+        print(json.dumps({"comparison": precopy.comparison}, indent=2), file=sys.stderr)
+        return 2
     wave_results = []
     all_sync_ok = True
     for idx in range(3):
         wr = run_wave_sync(cfg, idx, run_id)
         wave_results.append({"wave": idx, "ok": wr.ok, "comparison": wr.comparison})
         all_sync_ok = all_sync_ok and wr.ok
+        if not wr.ok:
+            print(f"Synchronisation vague {idx} : contrôle bloquant en échec.", file=sys.stderr)
+            print(json.dumps({"comparison": wr.comparison}, indent=2), file=sys.stderr)
+            return 2
 
     switch_to_target(cfg, run_id)
     rights = evaluate_rights(cfg, run_id)

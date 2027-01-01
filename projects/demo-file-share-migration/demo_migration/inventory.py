@@ -111,7 +111,7 @@ def compare_inventories(
         "missing_on_target": missing,
         "extra_on_target": extra,
         "mismatches": mismatches,
-        "ok": not missing and not mismatches,
+        "ok": not missing and not extra and not mismatches,
     }
 
 
