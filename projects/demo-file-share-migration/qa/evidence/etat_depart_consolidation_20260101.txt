@@ -1,0 +1,10 @@
+# État de départ consolidation — 2027-01-01T21:34:40Z
+branch=demo/file-share-migration
+head=639e10fbe7b924f3b0928a353272b750b231f354
+mandate_base=639e10fbe7b924f3b0928a353272b750b231f354
+--- data integrity ---
+df183f08400eb8a347a7dd320375680b1db07730  data/Scenario-03-Bac-a-sable.md
+5c2aa94ffc2bf133473703fc98afad7e890bba6a  data/Scenario-03-Dependance-applicative.md
+32f8126ecb4839134caee25bc33aea6c2311ed31  data/Scenario-03-Inventaire.csv
+425d809f5681e0573ea04764a47dc29bbd842d21  data/Scenario-03-Manifeste-donnees.csv
+3480b92b39c7fe1f4d204abf85db1f2b38f31393  data/Scenario-03-Matrice-droits.csv

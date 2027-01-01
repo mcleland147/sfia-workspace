@@ -1,0 +1,7 @@
+{
+  "scenario": "avant_ecriture_metier_post_bascule",
+  "qualification": "execute_local",
+  "restored_unc": "\\\\FS-LYO-DEMO\\Technique\\Applicatif\\referentiel.json",
+  "sources_touched": false,
+  "ok": true
+}

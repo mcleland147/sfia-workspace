@@ -11,6 +11,6 @@ test_sync_conflict_stops (test_demo_migration.DemoMigrationTests) ... ok
 test_sync_preserves_source (test_demo_migration.DemoMigrationTests) ... ok
 
 ----------------------------------------------------------------------
-Ran 11 tests in 0.250s
+Ran 11 tests in 0.248s
 
 OK

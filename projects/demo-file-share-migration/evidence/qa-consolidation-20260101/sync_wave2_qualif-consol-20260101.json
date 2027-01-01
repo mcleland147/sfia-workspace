@@ -1,0 +1,13 @@
+{
+  "wave_index": 2,
+  "shares": [
+    "Technique"
+  ],
+  "comparison": {
+    "missing_on_target": [],
+    "extra_on_target": [],
+    "mismatches": [],
+    "ok": true
+  },
+  "action_count": 14
+}

@@ -1,0 +1,11 @@
+{
+  "campaign": "consolidation-finale-20260101",
+  "run_id": "qualif-consol-20260101",
+  "generated_at": "2027-01-01T21:34:44.303540+00:00",
+  "temporal_ok": true,
+  "rollback_ok": true,
+  "artifacts": [
+    "evidence/qa-consolidation-20260101/temporal_determinism_qualif-consol-20260101.json",
+    "evidence/qa-consolidation-20260101/rollback_matrix_qualif-consol-20260101.json"
+  ]
+}

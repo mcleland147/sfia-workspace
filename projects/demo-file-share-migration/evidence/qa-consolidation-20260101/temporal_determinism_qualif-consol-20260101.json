@@ -1,0 +1,107 @@
+{
+  "proof_type": "temporal_determinism",
+  "run_id": "qualif-consol-20260101",
+  "timestamps": {
+    "gen1_start_utc": "2027-01-01T21:34:41.127564+00:00",
+    "between_utc": "2027-01-01T21:34:44.209932+00:00",
+    "gen2_end_utc": "2027-01-01T21:34:44.235545+00:00",
+    "sleep_seconds": 3
+  },
+  "method": "Deux workspaces temporaires distincts; même run_id; comparaison SHA-256 inventaire, octets bruts et charge utile sémantique (XML interne DOCX/XLSX, inner_demo.txt dans ZIP).",
+  "limits": "Les conteneurs ZIP OOXML embarquent des métadonnées d'horodatage zipfile variables entre exécutions espacées — binaire non garanti; charge utile sémantique comparée séparément. Oracle V1 intégral non consulté pour trancher l'exigence binaire stricte.",
+  "full_inventory_sha_equal": false,
+  "office_comparisons": [
+    {
+      "path": "Commun/Archives/commun_05.docx",
+      "kind": "docx",
+      "sha256_gen1": "560120963c89b8e4a7dce52e6ed815efe4fe8acfc8dec2cc3bba12f3da318dc7",
+      "sha256_gen2": "355698f9f24de42f46a3575bbe0776bdd34d4a8b7f699d61f20f887e39181b75",
+      "sha256_equal": false,
+      "binary_equal": false,
+      "semantic_equal": true,
+      "semantic_member": "word/document.xml",
+      "size": 560
+    },
+    {
+      "path": "Commun/Documents communs/memo_interne.docx",
+      "kind": "docx",
+      "sha256_gen1": "84a41fa4f72e739d514d4e26cefd1f59e52ac8025af06c68d5ac18983f676b77",
+      "sha256_gen2": "65828bbac1c7f9b2de1cf605b96cf99111e8abcfe1f1df53a1a46318ddf4c465",
+      "sha256_equal": false,
+      "binary_equal": false,
+      "semantic_equal": true,
+      "semantic_member": "word/document.xml",
+      "size": 564
+    },
+    {
+      "path": "RH/Formations/inscription_formulaire.docx",
+      "kind": "docx",
+      "sha256_gen1": "c68909e853270aa30371dfee845c77a79a4f0c966d7e6e4df4a73de1f5f72d7a",
+      "sha256_gen2": "7dd24ee1e3f842cce76fd862c7412d4c506290186075ae051a030836aa5245da",
+      "sha256_equal": false,
+      "binary_equal": false,
+      "semantic_equal": true,
+      "semantic_member": "word/document.xml",
+      "size": 567
+    },
+    {
+      "path": "RH/Procedures/checklist.docx",
+      "kind": "docx",
+      "sha256_gen1": "dc8e27fb073a71e3f79160041cab39aba7833fb457833396d0ec0bb32401e743",
+      "sha256_gen2": "0305fe9a7f39e2e6fdcfe73769f5ceec14052672eb8cdde56ea28bc8431e78e7",
+      "sha256_equal": false,
+      "binary_equal": false,
+      "semantic_equal": true,
+      "semantic_member": "word/document.xml",
+      "size": 561
+    },
+    {
+      "path": "Finance/Budget/ligne_budget_02.xlsx",
+      "kind": "xlsx",
+      "sha256_gen1": "b2530f635e400f8041485389ca8e05ca21a99b4413da904f61bf3768c258a58d",
+      "sha256_gen2": "2acb6fd4c017420c722699fea928ae30a83b022b86f8a8cd3d599dc8d3aece86",
+      "sha256_equal": false,
+      "binary_equal": false,
+      "semantic_equal": true,
+      "semantic_member": "xl/workbook.xml",
+      "size": 569
+    },
+    {
+      "path": "Finance/Cloture/bilan_trimestriel.xlsx",
+      "kind": "xlsx",
+      "sha256_gen1": "b2530f635e400f8041485389ca8e05ca21a99b4413da904f61bf3768c258a58d",
+      "sha256_gen2": "2acb6fd4c017420c722699fea928ae30a83b022b86f8a8cd3d599dc8d3aece86",
+      "sha256_equal": false,
+      "binary_equal": false,
+      "semantic_equal": true,
+      "semantic_member": "xl/workbook.xml",
+      "size": 569
+    },
+    {
+      "path": "Technique/Applicatif/exports/archive_config.zip",
+      "kind": "zip",
+      "sha256_gen1": "a47c0b842bc317f39b9a6fa210fb28689e12a89ddc3b6781dfa882ba3b54a3c0",
+      "sha256_gen2": "2ccf5fa709825a84e083669e36fe1bef46ece6f4b93f19ce4a6f47f06c96d202",
+      "sha256_equal": false,
+      "binary_equal": false,
+      "semantic_equal": true,
+      "semantic_member": "inner_demo.txt",
+      "size": 317
+    },
+    {
+      "path": "Technique/Maintenance/schema.zip",
+      "kind": "zip",
+      "sha256_gen1": "13148422f0fe5ed3de97499a0eeff90c30007f47c5332727c4ccbfe4b27343cd",
+      "sha256_gen2": "4a816c5a158a5a251bbfc66c58b3c278d0e673cc551db4262dbf7bed6e8e3737",
+      "sha256_equal": false,
+      "binary_equal": false,
+      "semantic_equal": true,
+      "semantic_member": "inner_demo.txt",
+      "size": 302
+    }
+  ],
+  "binary_office_all_equal": false,
+  "semantic_office_all_equal": true,
+  "ok": true,
+  "status": "partiel"
+}

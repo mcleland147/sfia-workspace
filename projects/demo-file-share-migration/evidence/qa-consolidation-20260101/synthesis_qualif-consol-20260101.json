@@ -1,0 +1,122 @@
+{
+  "run_id": "qualif-consol-20260101",
+  "generated_at": "2027-01-01T21:34:41.079452+00:00",
+  "host": "macOS-27.4-arm64-arm-64bit",
+  "workspace": "/Users/morris/.config/sfia-studio-next/recette/workspaces/cursor/b20e361bd6cb9ca6/2ec3e7025985c5fb/default/projects/demo-file-share-migration/workspace-demo",
+  "criteria": [
+    {
+      "id": "C1_livrables_sous_projet",
+      "status": "satisfait",
+      "note": "Arborescence sous projects/demo-file-share-migration/"
+    },
+    {
+      "id": "C2_data_immutable",
+      "status": "satisfait",
+      "note": "Blobs Git des cinq référentiels vérifiés en précontrôle."
+    },
+    {
+      "id": "C3_generation_44_deterministe",
+      "status": "satisfait"
+    },
+    {
+      "id": "C4_confinement_chemins",
+      "status": "satisfait"
+    },
+    {
+      "id": "C5_sync_isolee",
+      "status": "satisfait"
+    },
+    {
+      "id": "C6_tests_pos_neg",
+      "status": "voir tests/run_tests.sh"
+    },
+    {
+      "id": "C7_droits_modeles",
+      "status": "satisfait_modele",
+      "note": "ACL natives non vérifiées — qualification modélisée explicitée."
+    },
+    {
+      "id": "C8_rollback_deux_scenarios",
+      "status": "satisfait"
+    },
+    {
+      "id": "C9_non_extrapolation_555k",
+      "status": "satisfait",
+      "note": "Résultats limités au jeu de 44 fichiers fictifs."
+    }
+  ],
+  "limits": [
+    "Hôte darwin — verrouillage Windows et ACL SMB/NTFS non exécutés nativement.",
+    "PowerShell non requis ; implémentation Python 3.9.",
+    "Aucune connexion aux UNC fictifs.",
+    "Débit/volume théorique (555 000 fichiers, To) : non mesuré."
+  ],
+  "sections": {
+    "precheck": {
+      "ok": true,
+      "data_refs_ok": "satisfait"
+    },
+    "generation": {
+      "ok": true,
+      "file_count": 44,
+      "expected": 44,
+      "empty_dirs": [
+        "Commun/Dossier vide",
+        "Commun/Espace Nom/sous-dossier vide"
+      ]
+    },
+    "precopy_ok": true,
+    "waves": [
+      {
+        "wave": 0,
+        "ok": true,
+        "comparison": {
+          "missing_on_target": [],
+          "extra_on_target": [],
+          "mismatches": [],
+          "ok": true
+        }
+      },
+      {
+        "wave": 1,
+        "ok": true,
+        "comparison": {
+          "missing_on_target": [],
+          "extra_on_target": [],
+          "mismatches": [],
+          "ok": true
+        }
+      },
+      {
+        "wave": 2,
+        "ok": true,
+        "comparison": {
+          "missing_on_target": [],
+          "extra_on_target": [],
+          "mismatches": [],
+          "ok": true
+        }
+      }
+    ],
+    "sync_all_ok": true,
+    "rights_ok": true,
+    "rollback_before": {
+      "ok": true,
+      "proof": "/Users/morris/.config/sfia-studio-next/recette/workspaces/cursor/b20e361bd6cb9ca6/2ec3e7025985c5fb/default/projects/demo-file-share-migration/workspace-demo/proofs/rollback_before_business_qualif-consol-20260101.json"
+    },
+    "rollback_after": {
+      "ok": true,
+      "stopped": true,
+      "proof": "/Users/morris/.config/sfia-studio-next/recette/workspaces/cursor/b20e361bd6cb9ca6/2ec3e7025985c5fb/default/projects/demo-file-share-migration/workspace-demo/proofs/rollback_after_business_qualif-consol-20260101.json"
+    },
+    "rollback_ok": true,
+    "source_preserved": true,
+    "source_entry_count": 44,
+    "tests_status": "voir tests/run_tests.sh"
+  },
+  "interpretation": {
+    "execute_observed": "Génération, inventaires, copie/sync locale, tests unitaires, JSON applicatif.",
+    "modeled": "Droits partage/NTFS, verrouillage Finance simulé.",
+    "not_verified": "AD, SMB réel, application métier, volumes théoriques."
+  }
+}

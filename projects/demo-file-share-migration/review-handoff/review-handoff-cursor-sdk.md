@@ -1,31 +1,33 @@
-# Review Handoff — validation qualité démonstration migration
+# Review Handoff — consolidation finale validation qualité
 
-**Contrat** : `tctr_86f6bb5e-6496-48d6-9ec8-28281c0c1764` · **Tentative** : `efx_f6bf4ea8-d357-4df6-9606-720553c42363`  
-**Branche** : `demo/file-share-migration` · **Référence** : `45bbf120a58bd19d2a29631d499c06ad2314d845`  
+**Contrat** : `tctr_991c3feb-1886-41aa-9a90-9b89beece0cd` · **Tentative** : `efx_44061f6c-5a50-46d4-9754-9d4a58ff808b`  
+**Branche** : `demo/file-share-migration` · **Base mandat** : `639e10fbe7b924f3b0928a353272b750b231f354`  
 **Exécuteur** : CURSOR_SDK_LOCAL (darwin, Python 3.9)
 
 ## Synthèse
 
-Campagne QA consolidée : 8 tests initiaux rejoués (OK), 6 points qualifiés (3 défauts corrigés, 3 conformes), 3 tests de non-régression ajoutés (11/11 OK), démonstration complète `qualif-qa-20260101`, matrice et preuves sous `qa/` et `evidence/qa-20260101/`. Les cinq fichiers `data/` sont inchangés (empreintes vérifiées).
+Consolidation finale rejouée depuis commit de départ : **11/11 tests OK**, démo `qualif-consol-20260101` OK, cinq référentiels `data/` inchangés, retour arrière vérifié (avant écriture, après création, après modification métier), déterminisme temporel DOCX/XLSX/ZIP documenté (binaire partiel, sémantique stable). **Aucune nouvelle correction code** sur cette passe. **V1 intégrale non accessible** — matrice opérationnelle uniquement, cycle QA **non clôturé**.
 
-### Corrections (implémentation confirmée)
+### Contradiction antérieure expliquée
 
-1. Intégrité : `extra_on_target` rend la comparaison non OK et bloque la sync.  
-2. `run-demo` interrompt (code 2) si précopie ou vague KO.  
-3. Dossiers vides répliqués sur la cible à la précopie.
+`test_run_output_final_20260101.txt` (ERROR sur rollback + config JSON manquante) = passage intermédiaire avant ajout de `init_app_config` au test concerné ; état actuel `639e10f` : 11/11 OK (`qa/evidence/test_run_consolidation_20260101.txt`).
 
 ### Réserve principale
 
-Conception fonctionnelle V1 (`doc_36bda1ae` / `drev_1d26f7ba`) : accès **partiel** uniquement — matrice appuyée sur critères C1–C9 du rapport et points mandat ; recoupe V1 intégral recommandée.
+Conception fonctionnelle V1 (`doc_36bda1ae` / `drev_1d26f7ba`) : accès intégral **indisponible** dans le workspace ; pas de matrice exhaustive au sens strict du document normatif.
 
-### Limites inchangées
+### Divergence restitution
 
-ACL/AD/SMB natifs modélisés ; 44 fichiers fictifs ; pas d’extrapolation 555k/To.
+Voir `qa/note-divergence-restitution-review-handoff.md` — fichier présent sur Git au commit de base (blob `9aa953a3…`).
 
 ## Fichiers à relire
 
-- `qa/CAMPAGNE-QA-20260101.md` — compte rendu opérationnel  
-- `qa/matrice-couverture-v1.json` — couverture critères  
-- `qa/corrections.md` / `qa/reserves-residuelles.md`  
-- `demo_migration/inventory.py`, `copy_sync.py`, `cli.py` — correctifs  
-- `tests/test_demo_migration.py` — non-régression  
+- `qa/CAMPAGNE-QA-CONSOLIDATION-FINALE.md`
+- `qa/matrice-couverture-v1.json`
+- `qa/reserves-residuelles.md`
+- `evidence/qa-consolidation-20260101/`
+- `scripts/run-qa-consolidation.sh`
+
+## Limites inchangées
+
+ACL/AD/SMB natifs modélisés ; 44 fichiers fictifs ; pas d’extrapolation 555k/To.

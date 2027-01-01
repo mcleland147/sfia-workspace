@@ -1,41 +1,42 @@
 {
-  "campaign_id": "qualif-qa-20260101",
+  "campaign_id": "qualif-consol-20260101",
   "v1_source": {
     "document_id": "doc_36bda1ae-4b1d-4d5c-a7e1-cce71f514a35",
     "revision_id": "drev_1d26f7ba-2125-44b7-ac79-f8ef630c1aef",
-    "access": "PARTIELLE",
-    "note": "Critères opérationnels C1–C9 alignés sur demo_migration/report.py et README du livrable."
+    "access": "INDISPONIBLE_INTEGRALE",
+    "exhaustive_v1_matrix": false,
+    "note": "Révision normative non lisible intégralement dans le workspace. Lignes ci-dessous = critères opérationnels (report.py, README, bac à sable data/, mandats QA) avec preuves réelles. Recoupe V1 intégral requise avant toute revendication d'exhaustivité."
   },
   "criteria": [
     {
       "id": "C1_livrables_sous_projet",
-      "v1_mapping": "Livrables sous périmètre projet autorisé",
+      "v1_mapping": "Livrables sous périmètre projet autorisé (proxy README / rapport)",
       "scenario": "Arborescence projects/demo-file-share-migration/",
       "proof": "Inspection dépôt + précontrôle layout",
       "status": "satisfait",
-      "reserve": null
+      "reserve": "Libellé V1 exact non cité — V1 non consultée"
     },
     {
       "id": "C2_data_immutable",
       "v1_mapping": "Cinq référentiels data/ inchangés",
       "scenario": "git hash-object sur data/* vs blobs attendus (pré/post campagne)",
-      "proof": "qa/evidence/data-integrity.txt",
+      "proof": "qa/evidence/etat_depart_consolidation_20260101.txt; qa/evidence/data-integrity-post-consolidation_20260101.txt",
       "status": "satisfait",
       "reserve": null
     },
     {
       "id": "C3_generation_44_deterministe",
       "v1_mapping": "Jeu de 44 fichiers fictifs déterministes",
-      "scenario": "test_generate_deterministic_hashes + génération run qualif-qa-20260101",
-      "proof": "tests/test_demo_migration.py; evidence/qa-20260101/synthesis_qualif-qa-20260101.json",
-      "status": "satisfait",
-      "reserve": null
+      "scenario": "test_generate_deterministic_hashes + génération qualif-consol-20260101",
+      "proof": "tests/test_demo_migration.py; evidence/qa-consolidation-20260101/temporal_determinism_qualif-consol-20260101.json",
+      "status": "partiel",
+      "reserve": "Binaire DOCX/XLSX/ZIP non stable dans le temps (métadonnées ZIP); sémantique stable"
     },
     {
       "id": "C4_confinement_chemins",
       "v1_mapping": "Rejet UNC et chemins hors racines",
       "scenario": "test_path_confinement_negative, test_precheck_rejects_unc, precheck CLI",
-      "proof": "tests/test_run_output.txt",
+      "proof": "qa/evidence/test_run_consolidation_20260101.txt",
       "status": "satisfait",
       "reserve": null
     },
@@ -43,7 +44,7 @@
       "id": "C5_sync_isolee",
       "v1_mapping": "Copie/sync sans altérer les sources",
       "scenario": "test_sync_preserves_source + démo trois vagues",
-      "proof": "evidence/qa-20260101/sync_wave0_qualif-qa-20260101.json",
+      "proof": "evidence/qa-consolidation-20260101/synthesis_qualif-consol-20260101.json",
       "status": "satisfait",
       "reserve": null
     },
@@ -51,7 +52,7 @@
       "id": "C6_tests_pos_neg",
       "v1_mapping": "Tests positifs et négatifs exécutés",
       "scenario": "./tests/run_tests.sh — 11 tests (8 initiaux + 3 non-régression)",
-      "proof": "qa/evidence/test_run_output_initial_20260101.txt; tests/test_run_output.txt",
+      "proof": "qa/evidence/test_run_consolidation_20260101.txt; tests/test_run_output_final_20260101.txt (historique ERROR)",
       "status": "satisfait",
       "reserve": null
     },
@@ -59,15 +60,23 @@
       "id": "C7_droits_modeles",
       "v1_mapping": "Comparaison à la matrice CSV (modèle)",
       "scenario": "evaluate_rights dans run-demo",
-      "proof": "workspace-demo local (non commité) ; mention synthesis sections.rights_ok",
+      "proof": "evidence/qa-consolidation-20260101/synthesis_qualif-consol-20260101.json sections.rights_ok",
       "status": "satisfait_modele",
       "reserve": "ACL natives non exécutées"
     },
     {
       "id": "C8_rollback_deux_scenarios",
       "v1_mapping": "Retour arrière avant / après écriture métier",
-      "scenario": "run-demo + test_rollback_scenarios",
-      "proof": "evidence/qa-20260101/rollback_after_business_qualif-qa-20260101.json",
+      "scenario": "run-demo + rollback_matrix consolidation",
+      "proof": "evidence/qa-consolidation-20260101/rollback_matrix_qualif-consol-20260101.json; proofs run-demo",
+      "status": "satisfait",
+      "reserve": null
+    },
+    {
+      "id": "C8bis_rollback_apres_modification_metier",
+      "v1_mapping": "Mandat consolidation — retour arrière après modification métier post-bascule",
+      "scenario": "run_consolidation_proofs rollback_matrix étape modification",
+      "proof": "evidence/qa-consolidation-20260101/rollback_matrix_qualif-consol-20260101.json",
       "status": "satisfait",
       "reserve": null
     },
@@ -75,17 +84,57 @@
       "id": "C9_non_extrapolation_555k",
       "v1_mapping": "Pas de généralisation au volume théorique",
       "scenario": "Rapport de synthèse limites explicites",
-      "proof": "qa/reserves-residuelles.md",
+      "proof": "qa/reserves-residuelles.md; data/Scenario-03-Bac-a-sable.md",
       "status": "satisfait",
       "reserve": "Volume théorique non mesuré"
+    },
+    {
+      "id": "BAC_generation_petits_fichiers",
+      "v1_mapping": "data/Scenario-03-Bac-a-sable.md — génération 44 fichiers exécutable",
+      "scenario": "generate_fixtures + run-demo",
+      "proof": "evidence/qa-consolidation-20260101/synthesis_qualif-consol-20260101.json",
+      "status": "satisfait",
+      "reserve": "Critère bac à sable, pas substitution V1"
+    },
+    {
+      "id": "BAC_inventaire_sha256",
+      "v1_mapping": "Bac à sable — empreintes et tailles sur copies locales",
+      "scenario": "inventory_source + compare_inventories",
+      "proof": "démo qualif-consol-20260101",
+      "status": "satisfait",
+      "reserve": null
+    },
+    {
+      "id": "BAC_acl_modele",
+      "v1_mapping": "Bac à sable — ACL modélisable via matrice",
+      "scenario": "evaluate_rights",
+      "proof": "synthesis sections.rights_ok",
+      "status": "satisfait_modele",
+      "reserve": "Preuve native Windows/AD/SMB absente"
+    },
+    {
+      "id": "BAC_debit_2to",
+      "v1_mapping": "Bac à sable — débit / 2 To",
+      "scenario": "Non exécuté",
+      "proof": "N/A",
+      "status": "non_verifie",
+      "reserve": "Estimation/scénario seulement (bac à sable)"
+    },
+    {
+      "id": "DEP_referentiel_json",
+      "v1_mapping": "data/Scenario-03-Dependance-applicative.md — fichier témoin JSON",
+      "scenario": "Lecture referentiel.json post-bascule dans run-demo",
+      "proof": "démo + config_sim",
+      "status": "satisfait",
+      "reserve": "Application métier réelle non prouvée"
     },
     {
       "id": "MANDAT_P1_extra_integrity",
       "v1_mapping": "Point qualification mandat — fichiers supplémentaires",
       "scenario": "Injection extra sur cible puis sync vague 0",
-      "proof": "qa/six-points-qualification-initial.json; qa/six-points-qualification-post.json",
+      "proof": "test_integrity_extra_files_fail; qa/six-points-qualification-post.json",
       "status": "satisfait_apres_correction",
-      "reserve": "Oracle V1 complet non relu"
+      "reserve": null
     },
     {
       "id": "MANDAT_P2_blocking_stop",
@@ -107,17 +156,17 @@
       "id": "MANDAT_P4_empty_dirs",
       "v1_mapping": "Point qualification mandat — dossiers vides",
       "scenario": "test_precopy_preserves_empty_dirs_on_target",
-      "proof": "tests/test_run_output.txt",
+      "proof": "qa/evidence/test_run_consolidation_20260101.txt",
       "status": "satisfait_apres_correction",
       "reserve": null
     },
     {
       "id": "MANDAT_P5_determinism",
-      "v1_mapping": "Point qualification mandat — déterminisme",
-      "scenario": "Double génération run_id identique",
-      "proof": "qa/six-points-qualification-post.json",
-      "status": "satisfait",
-      "reserve": null
+      "v1_mapping": "Point qualification mandat — déterminisme temporel",
+      "scenario": "run_consolidation_proofs temporal_determinism (3s)",
+      "proof": "evidence/qa-consolidation-20260101/temporal_determinism_qualif-consol-20260101.json",
+      "status": "partiel",
+      "reserve": "Binaire OOXML/ZIP variable; sémantique OK"
     }
   ]
 }

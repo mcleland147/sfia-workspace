@@ -1,0 +1,53 @@
+{
+  "proof_type": "rollback_matrix_post_bascule",
+  "run_id": "qualif-consol-20260101",
+  "qualification_note": "Précopie/sync précèdent la bascule; écritures métier suivantes sont hors migration.",
+  "avant_ecriture_metier": {
+    "ok": true,
+    "scenario": "avant_ecriture_metier_post_bascule",
+    "proof_payload": {
+      "scenario": "avant_ecriture_metier_post_bascule",
+      "qualification": "execute_local",
+      "restored_unc": "\\\\FS-LYO-DEMO\\Technique\\Applicatif\\referentiel.json",
+      "sources_touched": false,
+      "ok": true
+    }
+  },
+  "apres_creation_metier": {
+    "stopped": true,
+    "preserved": true,
+    "proof_payload": {
+      "scenario": "apres_ecriture_metier_post_bascule",
+      "qualification": "arret_sur",
+      "automatic_rollback": "refuse",
+      "reconciliation": "aucune",
+      "overwrite": "aucun",
+      "business_file_preserved": true,
+      "configured_unc_unchanged": "\\\\FS-CIBLE-DEMO\\Technique\\Applicatif\\referentiel.json",
+      "diagnostic": "Retour arrière automatique interrompu : écritures métier détectées sur la cible. Arbitrage humain requis.",
+      "ok": true
+    },
+    "automatic_rollback": "refuse",
+    "business_file_preserved": true
+  },
+  "apres_modification_metier": {
+    "stopped": true,
+    "preserved": true,
+    "proof_payload": {
+      "scenario": "apres_ecriture_metier_post_bascule",
+      "qualification": "arret_sur",
+      "automatic_rollback": "refuse",
+      "reconciliation": "aucune",
+      "overwrite": "aucun",
+      "business_file_preserved": true,
+      "configured_unc_unchanged": "\\\\FS-CIBLE-DEMO\\Technique\\Applicatif\\referentiel.json",
+      "diagnostic": "Retour arrière automatique interrompu : écritures métier détectées sur la cible. Arbitrage humain requis.",
+      "ok": true
+    },
+    "automatic_rollback": "refuse",
+    "business_file_preserved": true,
+    "content_contains_modification": true,
+    "no_overwrite_observed": true
+  },
+  "ok": true
+}

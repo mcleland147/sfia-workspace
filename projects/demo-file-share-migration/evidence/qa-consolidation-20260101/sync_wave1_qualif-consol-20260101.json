@@ -1,0 +1,14 @@
+{
+  "wave_index": 1,
+  "shares": [
+    "Finance",
+    "RH"
+  ],
+  "comparison": {
+    "missing_on_target": [],
+    "extra_on_target": [],
+    "mismatches": [],
+    "ok": true
+  },
+  "action_count": 18
+}

@@ -1,0 +1,8 @@
+{
+  "qualification": "execute_local",
+  "local_path": "/Users/morris/.config/sfia-studio-next/recette/workspaces/cursor/b20e361bd6cb9ca6/2ec3e7025985c5fb/default/projects/demo-file-share-migration/workspace-demo/target/Technique/Applicatif/referentiel.json",
+  "sha256": "b534c3991bd24bcff9f6457d76ac367c2e0b9c34984063ee0fbe90346bc10cf7",
+  "json_valid": true,
+  "configured_unc": "\\\\FS-CIBLE-DEMO\\Technique\\Applicatif\\referentiel.json",
+  "note": "Ne prouve pas le fonctionnement d'une application m\u00e9tier r\u00e9elle."
+}
