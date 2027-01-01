@@ -1,7 +1,12 @@
-## ÉTAT COURANT — 01/01/2027 — correctif local de restitution du bilan
+## ÉTAT COURANT — 01/01/2027 — candidat correctif de restitution du bilan livré DEV et RECETTE
 
-CORRECTIVE CANDIDATE IN CONSTRUCTION. Branche locale `fix/next-realization-bilan-restitution`, base `origin/main` `c3f8895804ab0df784f16fe27775430e6e675355`. Aucun push de branche projet. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Réception Morris non prononcée.
-Le correctif rend la restitution du bilan et des réponses Nora source-aware lorsque le Review Handoff Git est absent ou d'origine indéterminée, sans élargir les droits Git. Livraison DEV puis RECETTE prévue dans le même cycle après le commit technique.
+CORRECTIVE CANDIDATE DELIVERED — READY FOR MORRIS TARGETED RECETTE ACCEPTANCE.
+`delivery_id`: NEXT-BILAN-RESTITUTION-20270101
+Branche locale `fix/next-realization-bilan-restitution`. Base `origin/main` `c3f8895804ab0df784f16fe27775430e6e675355`. Commit technique `bc8f46d637032ee7a7b24ec9d21fc895dffa5683`. Arbre web `1a7a3cc375bb8f42e303b73d13c8866f9d8436ca`.
+DEV `:3100` worktree `sfia-wt-next-bilan-restitution`, build `8z-CukCzJBZ7HV9e9U4aM`, base `sfia_next_dev` `:5433`, schéma 037.
+RECETTE `:3200` worktree `sfia-wt-recette-bc8f46d63`, build `PcmWR9pdsbPeWlG9kkorO`, base `sfia_next_recette_ml4` `:5434`, schéma 037. Candidat précédent conservé : worktree `sfia-wt-recette-34245c95a`, SHA `34245c95ab17191d905aad7fa16697aef9cca7d7`, build `07DjrE49_JJ7dGhEulDjb`.
+Sauvegarde `/Users/morris/Projects/sfia-recette-backups/recette-pre-bilan-restitution-20270101T131800Z.dump`, SHA-256 `e05a7b30f54bb008e6b2663a78a7f1a948d3ab2debf76f1d7544722dee4c1c09`. Restore isolé : compteurs 41 / 35 / 1470 / 15 / 14 / 726 / 176.
+S10 produit : bilan et réponses historiques consultables, Review Handoff Git présenté manquant, SDK lisible, workspace refusé, données inchangées. Consultation UI authentifiée réservée à Morris. Aucun push de branche projet. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Réception Morris non prononcée.
 
 ## ÉTAT PRÉCÉDENT — 30/12/2026 — acceptation E4 avec réserves et intégration autorisée
 
